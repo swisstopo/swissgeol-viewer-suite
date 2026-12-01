@@ -237,6 +237,7 @@
     "voxel_genf_conductivity": "Unconsolidated rocks Genf - Hydraulic conductivity",
     "voxel_genf_modelling_units": "Unconsolidated rocks Genf - Modelling units",
     "voxel_geomol_temp_c": "swissGEOMOL3D Temperature model",
+    "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Temperature model - data",
     "voxel_sgrheintal_conductivity": "Unconsolidated rocks SG-Rheintal - Hydraulic conductivity",
     "voxel_visp_conductivity": "Unconsolidated rocks Visp - Hydraulic conductivity",
     "voxel_visp_modelling_units": "Unconsolidated rocks Visp - Modelling units"

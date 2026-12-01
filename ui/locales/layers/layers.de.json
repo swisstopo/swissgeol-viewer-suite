@@ -202,6 +202,7 @@
     "voxel_genf_conductivity": "Lockergesteine Genf - Hydraulische Leitfähigkeit",
     "voxel_genf_modelling_units": "Lockergesteine Genf - Modelling units",
     "voxel_geomol_temp_c": "swissGEOMOL3D Temperaturmodell",
+    "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Temperaturmodell - Daten",
     "voxel_sgrheintal_conductivity": "Lockergesteine SG-Rheintal - Hydraulische Leitfähigkeit",
     "voxel_visp_conductivity": "Lockergesteine Visp - Hydraulische Leitfähigkeit",
     "voxel_visp_modelling_units": "Lockergesteine Visp - Modelling units"

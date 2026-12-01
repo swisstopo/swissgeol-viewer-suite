@@ -203,6 +203,7 @@
     "voxel_genf_conductivity": "Roches non consolidées Genève - Conductivité hydraulique",
     "voxel_genf_modelling_units": "Roches non consolidées Genève - Unités de modélisation",
     "voxel_geomol_temp_c": "swissGEOMOL3D Modèle de température ",
+    "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Modèle de température - données",
     "voxel_sgrheintal_conductivity": "Roches non consolidées SG-Rheintal - Conductivité hydraulique",
     "voxel_visp_conductivity": "Roches non consolidées Visp - Conductivité hydraulique",
     "voxel_visp_modelling_units": "Roches non consolidées Visp - Unités de modélisation"

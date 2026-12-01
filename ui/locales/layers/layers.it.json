@@ -203,6 +203,7 @@
     "voxel_genf_conductivity": "Rocce sciolte Ginevra - Conducibilità idraulica",
     "voxel_genf_modelling_units": "Rocce sciolte Ginevra - Unità di modellazione",
     "voxel_geomol_temp_c": "swissGEOMOL3D Modello di temperatura",
+    "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Modello di temperatura - dati",
     "voxel_sgrheintal_conductivity": "Rocce sciolte SG-Rheintal - Conducibilità idraulica",
     "voxel_visp_conductivity": "Rocce sciolte Visp - Conducibilità idraulica",
     "voxel_visp_modelling_units": "Rocce sciolte Visp - Unità di modellazione"
