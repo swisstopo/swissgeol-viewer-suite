@@ -478,24 +478,10 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'download_01',
+            key: 'download_ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten',
             value: {
-              key: 'download_movz_value',
-              url: 'download_movz_url_temp_iso_60',
-            },
-          },
-          {
-            key: 'download_02',
-            value: {
-              key: 'download_gocad_value',
-              url: 'download_gocad_url_temp_iso_60',
-            },
-          },
-          {
-            key: 'download_GIS',
-            value: {
-              key: 'download_GIS_value',
-              url: 'download_gis_url_temp_iso_60',
+              key: 'download_ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten',
+              url: 'download_url_ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten',
             },
           },
           { key: 'dataDate', value: '03.03.2020' },
