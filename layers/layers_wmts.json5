@@ -414,7 +414,25 @@
       id: 'ch.swisstopo.geologie-tiefengeothermie_projekte',
       max_level: 18,
       opacity: 0.7,
-      geocat_id: '2df11e59-d85a-40cf-98cf-4b941577e23c',
+      geocat_id: '2d8174b2-8c4a-44ea-b470-cb3f216b90d1',
+      info_box: { source: 'api3.geo.admin.ch' },
+    },
+    // Heatflux
+    {
+      type: 'Wmts',
+      id: 'ch.swisstopo.geologie-geophysik-geothermie',
+      max_level: 18,
+      opacity: 0.7,
+      geocat_id: 'dda91a09-cd39-4757-b49c-a57869d1324c',
+      info_box: { source: 'api3.geo.admin.ch' },
+    },
+    // Geothermal gradient
+    {
+      type: 'Wmts',
+      id: 'ch.swisstopo.geologie-geothermie_gradient',
+      max_level: 18,
+      opacity: 0.7,
+      geocat_id: 'dda91a09-cd39-4757-b49c-a57869d1324c)',
       info_box: { source: 'api3.geo.admin.ch' },
     },
     // Thermalwässer
@@ -451,7 +469,7 @@
       id: 'ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten',
       max_level: 18,
       opacity: 0.7,
-      geocat_id: '1c050393-fe3a-41b1-a31e-3173f51181d8',
+      geocat_id: '63ed59b1-d9fb-4c6e-a629-550c8f6b9bf2',
       info_box: {
         source: 'custom',
         information: [
