@@ -4,8 +4,17 @@ import type { IdentifiedGeometry } from './layer-info-picker-for-wmts.service';
 // Allow for rounding in the projected service coordinates.
 const DIRECT_TOLERANCE_METRES = 0.01;
 
-export const isDirectWmtsMatch = (distance: number): boolean =>
-  distance <= DIRECT_TOLERANCE_METRES;
+export const isDirectWmtsMatch = (
+  distanceMetres: number,
+  geometryType: IdentifiedGeometry['type'],
+  symbolToleranceMetres: number,
+): boolean => {
+  const isArea = geometryType === 'Polygon' || geometryType === 'MultiPolygon';
+  const tolerance = isArea
+    ? DIRECT_TOLERANCE_METRES
+    : Math.max(DIRECT_TOLERANCE_METRES, symbolToleranceMetres);
+  return distanceMetres <= tolerance;
+};
 
 const distanceToPoint = (point: Position, other: Position): number =>
   Math.hypot(point[0] - other[0], point[1] - other[1]);

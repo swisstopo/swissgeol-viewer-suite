@@ -5,6 +5,7 @@ import {
 import { lv95ToDegrees, radiansToLv95 } from 'src/projection';
 import i18next from 'i18next';
 import {
+  BoundingSphere,
   Cartesian3,
   Color,
   CustomDataSource,
@@ -33,6 +34,9 @@ import {
   distanceToWmtsGeometry,
   isDirectWmtsMatch,
 } from './layer-info-wmts-geometry';
+
+// Approximate the footprint of line strokes and point symbols in raster tiles.
+const SYMBOL_HIT_RADIUS_PIXELS = 5;
 
 export class LayerInfoPickerForWmts implements LayerInfoPicker {
   private readonly highlights: CustomDataSource;
@@ -82,8 +86,21 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
       ? await this.service.fetchIdentifyResults(geom2056, tolerance, lang)
       : null;
     if (results != null && results.length > 0) {
+      const { camera, drawingBufferWidth, drawingBufferHeight } =
+        this.viewer.scene;
+      const metresPerPixel = camera.getPixelSize(
+        new BoundingSphere(pick.globePosition.cartesian, 0),
+        drawingBufferWidth,
+        drawingBufferHeight,
+      );
+      const symbolToleranceMetres = Math.min(
+        tolerance,
+        metresPerPixel * SYMBOL_HIT_RADIUS_PIXELS,
+      );
       return Promise.all(
-        getWmtsHits(results, geom2056).map((hit) => this.getInfoForResult(hit)),
+        getWmtsHits(results, geom2056).map((hit) =>
+          this.getInfoForResult(hit, symbolToleranceMetres),
+        ),
       );
     }
 
@@ -97,7 +114,8 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
       return [];
     }
 
-    // A geometry-less GetFeatureInfo response refers to the requested pixel.
+    // GetFeatureInfo reports matches at the requested pixel. Use that point
+    // for highlighting when the provider omits the feature geometry.
     return getWmtsHits(serviceFeatures, geom2056, {
       type: 'Point',
       coordinates: geom2056,
@@ -109,7 +127,7 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
           layerId: this.controller.layer.id,
           featureLabel: label,
           distance,
-          match: isDirectWmtsMatch(distance) ? 'direct' : 'nearby',
+          match: 'direct',
           attributes: this.service.mapFeaturePropertiesToAttributes(
             feature.properties,
           ),
@@ -121,12 +139,10 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
     this.viewer.dataSources.remove(this.highlights, true);
   }
 
-  private async getInfoForResult({
-    feature: result,
-    geometry,
-    distance,
-    label,
-  }: WmtsHit<IdentifyResult>): Promise<LayerInfoForWmts> {
+  private async getInfoForResult(
+    { feature: result, geometry, distance, label }: WmtsHit<IdentifyResult>,
+    symbolToleranceMetres: number,
+  ): Promise<LayerInfoForWmts> {
     const lang = i18next.language;
     const html = await this.service.fetchHtmlPopup(result, lang);
     const attributes = this.service.extractPopupAttributes(html);
@@ -136,7 +152,9 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
       layerId: this.controller.layer.id,
       featureLabel: label,
       distance,
-      match: isDirectWmtsMatch(distance) ? 'direct' : 'nearby',
+      match: isDirectWmtsMatch(distance, geometry.type, symbolToleranceMetres)
+        ? 'direct'
+        : 'nearby',
       attributes,
       identifyResult: result,
       service: this.service,

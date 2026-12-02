@@ -42,12 +42,18 @@ const ring = (x: number, y: number, size: number) => [
   [x, y],
 ];
 
-const createPicker = () => {
+const createPicker = (metresPerPixel = 1) => {
   const dataSources = new DataSourceCollection();
   const zoomTo = vi.fn().mockResolvedValue(true);
   const viewer = {
     dataSources,
-    scene: { requestRender: vi.fn(), cameraUnderground: false },
+    scene: {
+      requestRender: vi.fn(),
+      cameraUnderground: false,
+      camera: { getPixelSize: () => metresPerPixel },
+      drawingBufferWidth: 800,
+      drawingBufferHeight: 600,
+    },
     zoomTo,
   } as unknown as Viewer;
   const controller = {
@@ -107,7 +113,7 @@ describe('WMTS info features', () => {
       {
         featureId: 4,
         properties: { label: '-' },
-        geometry: { type: 'Point', coordinates: [f.x + 5, f.y] },
+        geometry: { type: 'Point', coordinates: [f.x + 6, f.y] },
       },
     ]);
 
@@ -121,10 +127,54 @@ describe('WMTS info features', () => {
     ).toEqual([
       ['Gümmenen-Fm.', 'direct', 0],
       ['Niederterrasse (#1)', 'direct', 0],
-      ['#4', 'nearby', 5],
+      ['#4', 'nearby', 6],
       ['Niederterrasse (#3)', 'nearby', 8],
     ]);
   });
+
+  it.each([
+    [0.5, 'nearby'],
+    [2, 'direct'],
+  ])(
+    'uses the pixel scale for identify symbols (%s m/px)',
+    async (metresPerPixel, expected) => {
+      const f = createPicker(metresPerPixel);
+      service.fetchIdentifyResults.mockResolvedValue([
+        {
+          featureId: 1,
+          geometry: { type: 'Point', coordinates: [f.x + 4, f.y] },
+        },
+        {
+          featureId: 2,
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [f.x - 2, f.y + 5],
+              [f.x + 2, f.y + 5],
+            ],
+          },
+        },
+        {
+          featureId: 3,
+          geometry: {
+            type: 'Polygon',
+            coordinates: [ring(f.x + 6, f.y - 2, 4)],
+          },
+        },
+        {
+          featureId: 4,
+          geometry: { type: 'Point', coordinates: [f.x + 20, f.y] },
+        },
+      ]);
+
+      expect((await f.pick()).map((hit) => hit.match)).toEqual([
+        expected,
+        expected,
+        'nearby',
+        'nearby',
+      ]);
+    },
+  );
 
   it('adds full WMTS geometry only when selected, and removes it on deselect or destroy', async () => {
     const f = createPicker();
@@ -168,6 +218,19 @@ describe('WMTS info features', () => {
     expect(collection.values).toHaveLength(0);
   });
 
+  it('preserves a GetFeatureInfo hit when its point geometry differs from the queried pixel', async () => {
+    const f = createPicker();
+    service.shouldUseGeoAdminIdentify.mockReturnValue(false);
+    service.fetchServiceFeatureInfo.mockResolvedValue([
+      {
+        id: 'marker',
+        geometry: { type: 'Point', coordinates: [f.x + 12, f.y] },
+      },
+    ]);
+
+    expect(await f.pick()).toMatchObject([{ match: 'direct', distance: 12 }]);
+  });
+
   it('treats geometry-less GetFeatureInfo hits as results at the queried WMS pixel', async () => {
     const f = createPicker();
     service.shouldUseGeoAdminIdentify.mockReturnValue(false);
@@ -196,12 +259,20 @@ describe('WMTS geometry distance', () => {
     };
     expect(distanceToWmtsGeometry([4, 4], geometry)).toBe(0);
     expect(distanceToWmtsGeometry([18, 20], geometry)).toBe(8);
-    expect(isDirectWmtsMatch(distanceToWmtsGeometry([18, 20], geometry))).toBe(
-      false,
-    );
-    expect(isDirectWmtsMatch(distanceToWmtsGeometry([10, 20], geometry))).toBe(
-      true,
-    );
+    expect(
+      isDirectWmtsMatch(
+        distanceToWmtsGeometry([18, 20], geometry),
+        geometry.type,
+        0,
+      ),
+    ).toBe(false);
+    expect(
+      isDirectWmtsMatch(
+        distanceToWmtsGeometry([10, 20], geometry),
+        geometry.type,
+        0,
+      ),
+    ).toBe(true);
   });
 
   it('uses the closest part of a multipolygon', () => {
@@ -228,9 +299,13 @@ describe('WMTS geometry distance', () => {
       ],
     };
     expect(distanceToWmtsGeometry([8, 55], geometry)).toBe(2);
-    expect(isDirectWmtsMatch(distanceToWmtsGeometry([10, 55], geometry))).toBe(
-      true,
-    );
+    expect(
+      isDirectWmtsMatch(
+        distanceToWmtsGeometry([10, 55], geometry),
+        geometry.type,
+        0,
+      ),
+    ).toBe(true);
   });
 
   it('uses the closest point of a multipoint', () => {
@@ -242,8 +317,12 @@ describe('WMTS geometry distance', () => {
       ],
     };
     expect(distanceToWmtsGeometry([10, 12], geometry)).toBe(2);
-    expect(isDirectWmtsMatch(distanceToWmtsGeometry([10, 10], geometry))).toBe(
-      true,
-    );
+    expect(
+      isDirectWmtsMatch(
+        distanceToWmtsGeometry([10, 10], geometry),
+        geometry.type,
+        0,
+      ),
+    ).toBe(true);
   });
 });
