@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  BillboardGraphics,
   CallbackProperty,
   Cartesian2,
   Cartesian3,
@@ -98,6 +99,32 @@ describe('GeoJSON opacity while highlighted', () => {
       );
     },
   );
+
+  it('keeps a marker highlighted through opacity changes and restores the latest base color', async () => {
+    const { entity, controller, info } = await setup(
+      'polygon',
+      new ColorMaterialProperty(Color.BLUE),
+    );
+    entity.polygon = undefined;
+    entity.billboard = new BillboardGraphics({ color: Color.BLUE });
+    entity.properties!.addProperty('marker-color', '#0000ff');
+
+    info.select();
+    controller['setLayerOpacity'](0.6);
+    expect(entity.billboard.color!.getValue()).toEqual(
+      Color.YELLOW.withAlpha(0.6),
+    );
+
+    controller['setLayerOpacity'](0.3);
+    expect(entity.billboard.color!.getValue()).toEqual(
+      Color.YELLOW.withAlpha(0.3),
+    );
+
+    info.deselect();
+    expect(entity.billboard.color!.getValue()).toEqual(
+      Color.BLUE.withAlpha(0.3),
+    );
+  });
 
   it('preserves a dynamic base color when opacity changes during highlighting', async () => {
     const early = JulianDate.fromIso8601('2026-01-01');

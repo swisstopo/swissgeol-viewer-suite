@@ -27,6 +27,7 @@ import {
 } from 'cesium';
 import { DEFAULT_UPLOADED_GEOJSON_COLOR } from 'src/constants';
 import { HighlightColorMaterialProperty } from 'src/features/layer/utils/highlight-color-material-property';
+import { HighlightBillboardColorProperty } from 'src/features/layer/utils/highlight-billboard-color-property';
 import { makeId } from 'src/models/id.model';
 import {
   GeoJsonFeatureCollection,
@@ -387,8 +388,15 @@ export class GeoJsonLayerController extends BaseLayerController<GeoJsonLayer> {
         const props = ent.properties?.getValue(now);
         const hex = props?.['marker-color'];
         if (typeof hex === 'string') {
-          const color = Color.fromAlpha(Color.fromCssColorString(hex), opacity);
-          ent.billboard.color = new ConstantProperty(color);
+          const baseColor = new ConstantProperty(
+            Color.fromAlpha(Color.fromCssColorString(hex), opacity),
+          );
+          const { color } = ent.billboard;
+          if (color instanceof HighlightBillboardColorProperty) {
+            color.setBaseColor(baseColor);
+          } else {
+            ent.billboard.color = baseColor;
+          }
         }
       }
       for (const geometry of [ent.polygon, ent.polyline]) {

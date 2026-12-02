@@ -5,7 +5,6 @@ import {
 import { LayerInfo, LayerInfoAttribute } from '../layer-info.model';
 import {
   BoundingSphere,
-  CallbackProperty,
   Cartesian3,
   Cesium3DTileFeature,
   Cesium3DTileset,
@@ -29,6 +28,7 @@ import {
   setUnitHighlight,
 } from 'src/features/layer/utils/tiles3d-color-style';
 import { HighlightColorMaterialProperty } from 'src/features/layer/utils/highlight-color-material-property';
+import { HighlightBillboardColorProperty } from 'src/features/layer/utils/highlight-billboard-color-property';
 import NavToolsStore from 'src/store/navTools';
 import { TemplateResult } from 'lit';
 import {
@@ -429,19 +429,13 @@ class LayerInfoForEntity implements LayerInfo {
     }
     const { billboard } = this.entity;
     if (billboard !== undefined) {
-      const previousColor = billboard.color;
-      const highlightedColor = new CallbackProperty(
-        (time, result) =>
-          OBJECT_HIGHLIGHT_COLOR.withAlpha(
-            previousColor?.getValue(time)?.alpha ?? 1,
-            result,
-          ),
-        previousColor?.isConstant ?? true,
+      const highlightedColor = new HighlightBillboardColorProperty(
+        billboard.color,
       );
       billboard.color = highlightedColor;
       this.clearHighlight = () => {
         if (billboard.color === highlightedColor) {
-          billboard.color = previousColor;
+          billboard.color = highlightedColor.baseColor;
         }
       };
     }
