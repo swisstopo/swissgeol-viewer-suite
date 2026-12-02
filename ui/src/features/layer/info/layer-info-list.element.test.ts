@@ -118,7 +118,7 @@ describe('LayerInfoList', () => {
     expect(shownFeature(panel)).toBeUndefined();
   });
 
-  it('opens the exact scene result and badges count features on the other tabs', async () => {
+  it('opens the exact scene result and counts features on every tab', async () => {
     const primary = info('Temperature', 'scene', 'Voxel');
     const sample = info('Bedrock', 'direct', 'Sample');
     const direct = info('GeoCover', 'direct', 'Terrace');
@@ -138,7 +138,7 @@ describe('LayerInfoList', () => {
     expect(tab(panel, 'samePosition').textContent).toContain('Same position');
     expect(tab(panel, 'nearby').textContent).toContain('Nearby');
     expect(tab(panel, 'exact').getAttribute('aria-selected')).toBe('true');
-    expect(counts(panel)).toEqual([null, '2', '2']);
+    expect(counts(panel)).toEqual(['1', '2', '2']);
     expect(shownPanel(panel).id).toBe(
       tab(panel, 'exact').getAttribute('aria-controls'),
     );
@@ -159,7 +159,7 @@ describe('LayerInfoList', () => {
       true,
       true,
     ]);
-    expect(counts(panel)).toEqual([null, null, null]);
+    expect(counts(panel)).toEqual(['1', '0', '0']);
     expect(shownFeature(panel)).toBe(primary);
     expect(featureHeaders(panel)).toHaveLength(0);
   });
@@ -173,7 +173,7 @@ describe('LayerInfoList', () => {
       true,
       false,
     ]);
-    expect(counts(panel)).toEqual([null, null, '1']);
+    expect(counts(panel)).toEqual(['0', '0', '1']);
     expect(tab(panel, 'nearby').getAttribute('aria-selected')).toBe('true');
     expect(shownFeature(panel)).toBe(nearby);
     expect(featureHeaders(panel)).toHaveLength(0);
