@@ -19,6 +19,7 @@ export const sortLayerInfos = (
   return [...infos].sort(
     (a, b) =>
       matchPriority[a.match ?? 'direct'] - matchPriority[b.match ?? 'direct'] ||
+      (a.sceneOrder ?? 0) - (b.sceneOrder ?? 0) ||
       layerPosition(a) - layerPosition(b),
   );
 };

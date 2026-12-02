@@ -23,6 +23,7 @@ import { makeId } from 'src/models/id.model';
 import { LayerInfoPickerForTiles3d } from './layer-info-picker-for-tiles3d';
 import { LayerInfoPickerForGeoJson } from './layer-info-picker-for-geo-json';
 import { LayerInfoPickerForEarthquakes } from './layer-info-picker-for-earthquakes';
+import { sortLayerInfos, splitLayerInfos } from '../layer-info-results';
 import { LayerPickData } from './layer-info-picker';
 
 vi.mock(
@@ -32,7 +33,7 @@ vi.mock(
 vi.mock('src/constants', async () => {
   const { Color } = await import('cesium');
   return {
-    DRILL_PICK_LIMIT: 2,
+    DRILL_PICK_LIMIT: 16,
     DRILL_PICK_LENGTH: 1,
     GEOMETRY_DATASOURCE_NAME: 'drawings',
     NO_EDIT_GEOMETRY_DATASOURCE_NAME: 'readonly-drawings',
@@ -159,14 +160,14 @@ describe('layer scene picking', () => {
   );
 
   it.each([false, true])(
-    'returns only the frontmost feature under its owning layer (vector=%s)',
+    'keeps ordered hits with their owners behind unsupported foreground objects (vector=%s)',
     async (vector) => {
       const frontTileset = { isDestroyed: () => false } as Cesium3DTileset;
       const backTileset = { isDestroyed: () => false } as Cesium3DTileset;
       const front = makeFeature(frontTileset, 'front', vector);
       const back = makeFeature(backTileset, 'back', vector);
       const originalBack = Color.clone(back.color);
-      const f = makeViewer([front, back]);
+      const f = makeViewer([{ primitive: {} }, front, back]);
       const frontPicker = new LayerInfoPickerForTiles3d(
         makeController<Tiles3dLayer>('front-layer', LayerType.Tiles3d, [
           frontTileset,
@@ -179,11 +180,33 @@ describe('layer scene picking', () => {
         ]),
         f.viewer,
       );
-      const frontInfos = await frontPicker.pick(data());
-      expect(frontInfos.map((info) => info.layerId)).toEqual(['front-layer']);
-      expect(await backPicker.pick(data())).toEqual([]);
+      const click = data();
+      const frontInfos = await frontPicker.pick(click);
+      const backInfos = await backPicker.pick(click);
+      expect(frontInfos.map((info) => info.featureLabel)).toEqual(['front']);
+      expect(backInfos.map((info) => info.featureLabel)).toEqual(['back']);
+      expect(f.drillPick).toHaveBeenCalledExactlyOnceWith(
+        click.windowPosition,
+        16,
+        1,
+        1,
+      );
+      const terrain = {
+        ...frontInfos[0],
+        layerId: makeId<Layer>('terrain'),
+        match: 'direct' as const,
+      };
+      const ordered = sortLayerInfos(
+        [terrain, ...backInfos, ...frontInfos],
+        [terrain.layerId, backInfos[0].layerId, frontInfos[0].layerId],
+      );
+      expect(splitLayerInfos(ordered)).toEqual({
+        exact: frontInfos[0],
+        samePosition: [backInfos[0], terrain],
+        nearby: [],
+      });
       expect(back.color).toEqual(originalBack);
-      frontInfos[0].destroy();
+      [...frontInfos, ...backInfos].forEach((info) => info.destroy());
     },
   );
 
@@ -259,7 +282,7 @@ describe('layer scene picking', () => {
   });
 
   it.each(['geojson', 'earthquakes'] as const)(
-    'keeps %s entity attributes with their owner and selects only the front hit',
+    'keeps both %s entities with their owner and skips duplicate hits',
     async (format) => {
       const front = new Entity({
         properties: { Name: 'front feature' },
@@ -271,6 +294,7 @@ describe('layer scene picking', () => {
       });
       const f = makeViewer([
         { id: front, primitive: {} },
+        { id: back, primitive: {} },
         { id: back, primitive: {} },
       ]);
       const buildPicker = (id: string, objects: Entity[]) =>
@@ -289,7 +313,12 @@ describe('layer scene picking', () => {
             );
       const picker = buildPicker('owner', [front, back]);
       expect(await buildPicker('unrelated', []).pick(data())).toEqual([]);
-      const [info] = await picker.pick(data());
+      const infos = await picker.pick(data());
+      expect(infos.map((info) => info.featureLabel)).toEqual([
+        'front feature',
+        'back feature',
+      ]);
+      const [info] = infos;
       expect(info.layerId).toBe('owner');
       expect(info.attributes.map((a) => a.value)).toEqual([
         front.id,

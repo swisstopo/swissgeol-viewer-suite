@@ -79,6 +79,11 @@ const isVectorTileFeature = (feature: unknown): feature is VectorTileFeature =>
 export abstract class LayerInfoDrillPicker<
   T extends Layer,
 > implements LayerInfoPicker {
+  private static readonly sceneHitsByPick = new WeakMap<
+    LayerPickData,
+    { viewer: Viewer; hits: unknown[] }
+  >();
+
   constructor(
     private readonly controller: BaseLayerController<T>,
     private readonly viewer: Viewer,
@@ -96,37 +101,49 @@ export abstract class LayerInfoDrillPicker<
     if (!this.layer.isVisible || this.layer.opacity === 0) {
       return [];
     }
-    const feature = this.pickByDrill(pick);
-    if (feature === null) {
-      return [];
-    }
-    if (
-      feature instanceof Cesium3DTileFeature ||
-      isVectorTileFeature(feature)
-    ) {
-      return this.controller.ownsSceneObject(feature.tileset)
-        ? this.pickFeature(pick, feature)
-        : [];
-    }
+    const slicer = this.viewer.dataSources.getByName('slicer')[0];
+    const seen = new Set<object>();
+    return this.pickByDrill(pick).flatMap((hit, sceneOrder) => {
+      if (hit === null || typeof hit !== 'object') {
+        return [];
+      }
+      const feature =
+        hit instanceof Cesium3DTileFeature || isVectorTileFeature(hit)
+          ? hit
+          : undefined;
+      const tileset =
+        feature?.tileset ??
+        (hit as { content?: { _tileset?: Cesium3DTileset } }).content?._tileset;
+      const entity =
+        'id' in hit && hit.id instanceof Entity && 'primitive' in hit
+          ? hit.id
+          : undefined;
+      const owner = tileset ?? entity;
+      const identity = feature ?? owner;
+      if (
+        owner === undefined ||
+        identity === undefined ||
+        (entity !== undefined && slicer?.entities.contains(entity)) ||
+        seen.has(identity) ||
+        !this.controller.ownsSceneObject(owner)
+      ) {
+        return [];
+      }
 
-    const tileset = (feature as any).content?._tileset as
-      Cesium3DTileset | undefined;
-    if (tileset !== undefined) {
-      return this.controller.ownsSceneObject(tileset) && 'metadata' in tileset
-        ? this.pickFeatureForNewTileset(pick, tileset)
-        : [];
-    }
-    if (
-      typeof feature === 'object' &&
-      'primitive' in feature &&
-      'id' in feature &&
-      feature.id instanceof Entity
-    ) {
-      return this.controller.ownsSceneObject(feature.id)
-        ? this.pickEntity(feature.id, feature.primitive as object)
-        : [];
-    }
-    return [];
+      let infos: LayerInfo[] = [];
+      if (feature !== undefined) {
+        infos = this.pickFeature(pick, feature, sceneOrder);
+      } else if (tileset !== undefined && 'metadata' in tileset) {
+        infos = this.pickFeatureForNewTileset(pick, tileset, sceneOrder);
+      } else if (entity !== undefined && 'primitive' in hit) {
+        infos = this.pickEntity(entity, hit.primitive as object, sceneOrder);
+      }
+
+      if (infos.length > 0) {
+        seen.add(identity);
+      }
+      return infos;
+    });
   }
 
   destroy(): void {
@@ -138,6 +155,7 @@ export abstract class LayerInfoDrillPicker<
   private pickFeature(
     pick: LayerPickData,
     feature: Cesium3DTileFeature | VectorTileFeature,
+    sceneOrder: number,
   ): LayerInfo[] {
     const attributes = extractFeatureAttributes(
       feature,
@@ -149,6 +167,7 @@ export abstract class LayerInfoDrillPicker<
         feature,
         featureLabel: findFeatureLabel((name) => feature.getProperty(name)),
         position: pick.globePosition.cartesian,
+        sceneOrder,
         attributes,
         layerId: this.controller.layer.id,
         title: `layers:layers.${this.controller.layer.id}`,
@@ -159,6 +178,7 @@ export abstract class LayerInfoDrillPicker<
   private pickFeatureForNewTileset(
     pick: LayerPickData,
     tileset: Cesium3DTileset,
+    sceneOrder: number,
   ) {
     const attributes: LayerInfoAttribute[] = extractTilesetAttributes(
       tileset,
@@ -169,6 +189,7 @@ export abstract class LayerInfoDrillPicker<
       new LayerInfoForFeature(this.viewer, {
         feature: tileset,
         position: pick.globePosition.cartesian,
+        sceneOrder,
         attributes,
         layerId: this.controller.layer.id,
         title:
@@ -178,7 +199,11 @@ export abstract class LayerInfoDrillPicker<
     ];
   }
 
-  private pickEntity(entity: Entity, primitive: object): LayerInfo[] {
+  private pickEntity(
+    entity: Entity,
+    primitive: object,
+    sceneOrder: number,
+  ): LayerInfo[] {
     if (primitive?.['allowPicking'] === false) {
       return [];
     }
@@ -194,6 +219,7 @@ export abstract class LayerInfoDrillPicker<
     return [
       new LayerInfoForEntity(this.viewer, {
         entity,
+        sceneOrder,
         featureLabel:
           entity.name ||
           findFeatureLabel((name) =>
@@ -208,26 +234,23 @@ export abstract class LayerInfoDrillPicker<
     ];
   }
 
-  private pickByDrill(pick: LayerPickData): unknown | null {
-    const objects = this.viewer.scene.drillPick(
+  private pickByDrill(pick: LayerPickData): unknown[] {
+    // All visible drill pickers receive the same pick data for a click.
+    const cached = LayerInfoDrillPicker.sceneHitsByPick.get(pick);
+    if (cached?.viewer === this.viewer) {
+      return cached.hits;
+    }
+    const hits = this.viewer.scene.drillPick(
       pick.windowPosition,
       DRILL_PICK_LIMIT,
       DRILL_PICK_LENGTH,
       DRILL_PICK_LENGTH,
     );
-    if (objects.length === 0) {
-      return null;
-    }
-
-    const slicerDataSource = this.viewer.dataSources.getByName('slicer')[0];
-    // Keep the frontmost scene object. Filtering for each layer's first owned
-    // hit would select objects behind it. Only slicing helpers are skipped.
-    return (
-      objects.find(
-        (object) =>
-          object.id == null || !slicerDataSource?.entities.contains(object.id),
-      ) ?? null
-    );
+    LayerInfoDrillPicker.sceneHitsByPick.set(pick, {
+      viewer: this.viewer,
+      hits,
+    });
+    return hits;
   }
 }
 
@@ -260,6 +283,7 @@ class LayerInfoForFeature implements LayerInfo {
   public readonly attributes: LayerInfoAttribute[];
   public readonly featureLabel?: string;
   public readonly match = 'scene';
+  public readonly sceneOrder: number;
 
   private readonly feature:
     Cesium3DTileFeature | VectorTileFeature | Cesium3DTileset;
@@ -275,6 +299,7 @@ class LayerInfoForFeature implements LayerInfo {
     > & {
       feature: Cesium3DTileFeature | VectorTileFeature | Cesium3DTileset;
       position: Cartesian3;
+      sceneOrder: number;
     },
   ) {
     this.feature = data.feature;
@@ -288,6 +313,7 @@ class LayerInfoForFeature implements LayerInfo {
     this.title = data.title;
     this.attributes = data.attributes;
     this.featureLabel = data.featureLabel;
+    this.sceneOrder = data.sceneOrder;
   }
 
   zoomToObject(): void {
@@ -371,6 +397,7 @@ class LayerInfoForEntity implements LayerInfo {
   public readonly attributes: LayerInfoAttribute[];
   public readonly featureLabel?: string;
   public readonly match = 'scene';
+  public readonly sceneOrder: number;
 
   private readonly entity: Entity;
   private clearHighlight: (() => void) | null = null;
@@ -382,6 +409,7 @@ class LayerInfoForEntity implements LayerInfo {
       'layerId' | 'title' | 'attributes' | 'featureLabel'
     > & {
       entity: Entity;
+      sceneOrder: number;
     },
   ) {
     this.entity = data.entity;
@@ -389,6 +417,7 @@ class LayerInfoForEntity implements LayerInfo {
     this.title = data.title;
     this.attributes = data.attributes;
     this.featureLabel = data.featureLabel;
+    this.sceneOrder = data.sceneOrder;
   }
 
   private findGeometry(): { material: ColorMaterialProperty } | null {
