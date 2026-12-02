@@ -432,7 +432,7 @@
       id: 'ch.swisstopo.geologie-geothermie_gradient',
       max_level: 18,
       opacity: 0.7,
-      geocat_id: 'dda91a09-cd39-4757-b49c-a57869d1324c)',
+      geocat_id: 'dda91a09-cd39-4757-b49c-a57869d1324c',
       info_box: { source: 'api3.geo.admin.ch' },
     },
     // Thermalwässer
