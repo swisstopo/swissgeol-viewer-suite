@@ -143,7 +143,7 @@
       },
       terrain: {
         type: 'CesiumIon',
-        asset_id: 4182502,
+        asset_id: 6232941,
       },
       opacity: 1,
       // INFOBOX
