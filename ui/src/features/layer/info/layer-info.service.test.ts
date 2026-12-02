@@ -133,9 +133,10 @@ const setup = async (options: LayerOptions[]) => {
   let layerOrder = options
     .filter((option) => option.active !== false)
     .map((option) => makeId<Layer>(option.id));
+  const activeLayerIds = vi.fn(() => layerOrder);
   const layerService = {
     get activeLayerIds() {
-      return layerOrder;
+      return activeLayerIds();
     },
     layerActivated$: concat(from(layerOrder), activation),
     layerDeactivated$: deactivation,
@@ -175,6 +176,7 @@ const setup = async (options: LayerOptions[]) => {
     pickPosition,
     pickers,
     background,
+    activeLayerIds,
     activation,
     deactivation,
     canvas,
@@ -246,6 +248,62 @@ describe('LayerInfoService', () => {
     expect(nearby.select).toHaveBeenCalledTimes(1);
     f.service.selectInfo(nearby);
     expect(nearby.select).toHaveBeenCalledTimes(1);
+  });
+
+  it('publishes the results and restores the cursor when a highlight throws', async () => {
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const f = await setup([{ id: 'layer' }]);
+      const result = makeInfo('layer');
+      const error = new Error('highlight failed');
+      vi.mocked(result.select).mockImplementationOnce(() => {
+        throw error;
+      });
+      f.pickers.get('layer')!.pick.mockResolvedValue([result]);
+
+      f.pick();
+      await f.finish();
+
+      expect(f.infos).toEqual([result]);
+      expect(f.selected).toBe(result);
+      expect(errorLog).toHaveBeenCalledWith(
+        'Failed to select object info for layer',
+        error,
+      );
+    } finally {
+      errorLog.mockRestore();
+    }
+  });
+
+  it('cleans up a failed pick and processes the queued click', async () => {
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const f = await setup([{ id: 'layer' }]);
+      const failed = makeInfo('layer');
+      const next = makeInfo('layer');
+      const error = new Error('layer order unavailable');
+      f.pickers
+        .get('layer')!
+        .pick.mockResolvedValueOnce([failed])
+        .mockResolvedValueOnce([next]);
+      f.activeLayerIds.mockImplementationOnce(() => {
+        f.pick();
+        throw error;
+      });
+
+      f.pick();
+      await f.finish();
+
+      expect(failed.destroy).toHaveBeenCalledOnce();
+      expect(f.infos).toEqual([next]);
+      expect(f.selected).toBe(next);
+      expect(errorLog).toHaveBeenCalledWith(
+        'Failed to pick object info',
+        error,
+      );
+    } finally {
+      errorLog.mockRestore();
+    }
   });
 
   it('uses the current displayed layer order for direct hits when no scene object is hit', async () => {

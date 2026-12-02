@@ -154,10 +154,28 @@ export class LayerInfoService extends BaseService {
       return;
     }
 
-    this.highlightedInfo?.deselect();
-    this.highlightedInfo = info;
-    info?.select();
+    if (this.highlightedInfo !== null) {
+      this.runInfoAction(this.highlightedInfo, 'deselect');
+    }
+    this.highlightedInfo =
+      info !== null && this.runInfoAction(info, 'select') ? info : null;
     this.viewer.scene.requestRender();
+  }
+
+  private runInfoAction(
+    info: LayerInfo,
+    action: 'select' | 'deselect' | 'destroy',
+  ): boolean {
+    try {
+      info[action]();
+      return true;
+    } catch (error) {
+      console.error(
+        `Failed to ${action} object info for ${info.layerId}`,
+        error,
+      );
+      return false;
+    }
   }
 
   private readonly handleLanguageChanged = (lang: string): void => {
@@ -202,14 +220,29 @@ export class LayerInfoService extends BaseService {
       return;
     }
     this.isPicking = true;
-    this.handlePick(windowPosition, globePosition).finally(() => {
-      this.isPicking = false;
-      if (this.nextPick !== null) {
-        const pick = this.nextPick;
-        this.nextPick = null;
-        this.pick3d(...pick);
-      }
-    });
+    void this.handlePick(windowPosition, globePosition)
+      .catch((error) => {
+        console.error('Failed to pick object info', error);
+        try {
+          this.destroyInfos([...this.ownedInfos]);
+        } catch (cleanupError) {
+          console.error(
+            'Failed to clear object info after picking',
+            cleanupError,
+          );
+        }
+        this.infosSubject.next([]);
+      })
+      .finally(() => {
+        this.isPicking = false;
+        if (this.nextPick !== null) {
+          const pick = this.nextPick;
+          this.nextPick = null;
+          this.pick3d(...pick);
+        } else {
+          this.viewer.canvas.style.cursor = 'default';
+        }
+      });
   }
 
   reset(): void {
@@ -235,7 +268,7 @@ export class LayerInfoService extends BaseService {
     }
     this.updateHighlight();
     for (const info of removedInfos) {
-      info.destroy();
+      this.runInfoAction(info, 'destroy');
     }
   }
 
@@ -343,7 +376,7 @@ export class LayerInfoService extends BaseService {
           this.visiblePickers.get(picker) !== token
         ) {
           for (const info of pickedInfos) {
-            info.destroy();
+            this.runInfoAction(info, 'destroy');
           }
           return [];
         }
@@ -367,9 +400,6 @@ export class LayerInfoService extends BaseService {
       this.infosSubject.next(results);
     } else {
       this.destroyInfos(infos);
-    }
-    if (this.nextPick === null) {
-      this.viewer.canvas.style.cursor = 'default';
     }
     this.viewer.scene.requestRender();
   }
