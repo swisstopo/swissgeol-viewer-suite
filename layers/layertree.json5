@@ -491,6 +491,8 @@
       children: [
         'ch.swisstopo.geologie-tiefengeothermie_projekte',
         'ch.swisstopo.geologie-bohrungen_tiefer_500',
+        'ch.swisstopo.geologie-geothermie_gradient',
+        'ch.swisstopo.geologie-geophysik-geothermie',
         'ch.swisstopo.geologie-reflexionsseismik',
         'ch.swisstopo.geologie-thermale_waesser',
         'ch.bfe.grundwasserwaermenutzungspotential',
@@ -498,6 +500,7 @@
         {
           id: 'temp_models',
           children: [
+            'ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten',
             'voxel_geomol_temp_c',
             'temp_iso_60',
             'temp_iso_100',

@@ -36,13 +36,6 @@
               url: 'download_gocad_url_voxel_geomol_temp_c',
             },
           },
-          {
-            key: 'download_GIS',
-            value: {
-              key: 'download_GIS_value',
-              url: 'download_gis_url_voxel_geomol_temp_c',
-            },
-          },
           { key: 'dataDate', value: '03.03.2020' },
         ],
       },
