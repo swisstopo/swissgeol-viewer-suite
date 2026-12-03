@@ -2363,7 +2363,7 @@
       id: 'sa3d_SAM_profiles_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 6241970, // 4953326,
+        asset_id: 6241970,
       },
       info_box: {
         source: 'custom',
@@ -2418,7 +2418,7 @@
       opacity: 0.18,
       source: {
         type: 'CesiumIon',
-        asset_id: 6241958, // 4953280,
+        asset_id: 6241958,
       },
       info_box: {
         source: 'custom',
@@ -2472,7 +2472,7 @@
       id: 'sa3d_SAM_thrust_faults_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 6241959, // 4953385,
+        asset_id: 6241959,
       },
       info_box: {
         source: 'custom',
@@ -2526,7 +2526,7 @@
       id: 'sa3d_SAM_thrust_faults_02',
       source: {
         type: 'CesiumIon',
-        asset_id: 6241960, // 4953385,
+        asset_id: 6241960,
       },
       info_box: {
         source: 'custom',
@@ -2580,7 +2580,7 @@
       id: 'sa3d_SAM_thrust_faults_03',
       source: {
         type: 'CesiumIon',
-        asset_id: 6241967, // 4953385,
+        asset_id: 6241967,
       },
       info_box: {
         source: 'custom',
