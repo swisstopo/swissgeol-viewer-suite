@@ -1237,7 +1237,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4180339,
+          asset_id: 6242553, //4180339,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1284,7 +1284,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182186,
+          asset_id: 6242561, //4182186,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1331,7 +1331,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182207,
+          asset_id: 6242558, // 4182207,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1378,7 +1378,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182277,
+          asset_id: 6242344, // 4182277,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1425,7 +1425,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182209,
+          asset_id: 6242379, // 4182209,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1472,7 +1472,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182292,
+          asset_id: 6242556, // 4182292,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1519,7 +1519,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182306,
+          asset_id: 6242511, // 4182306,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1566,7 +1566,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182314,
+          asset_id: 6242384, // 4182314,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1613,7 +1613,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182351,
+          asset_id: 6242504, // 4182351,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1660,7 +1660,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182626,
+          asset_id: 6242399, // 4182626,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1707,7 +1707,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182378,
+          asset_id: 6242518, // 4182378,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1754,7 +1754,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182395,
+          asset_id: 6242361, // 4182395,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1801,7 +1801,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182413,
+          asset_id: 6242374, // 4182413,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1848,7 +1848,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182446,
+          asset_id: 6242362, // 4182446,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1895,7 +1895,7 @@
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182486,
+          asset_id: 6242369, // 4182486,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1936,7 +1936,7 @@
       id: 'geomol_faults',
       source: {
         type: 'CesiumIon',
-        asset_id: 267872,
+        asset_id: 6242330, // 267872,
       },
       // download_url: 'https://download.swissgeol.ch/geomol/GeoMol-Faults.zip',
       geocat_id: 'f5661c1b-49e5-41e9-baf1-dee4811eb907',
