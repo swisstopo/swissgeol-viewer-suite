@@ -80,18 +80,18 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
     if (results != null && results.length > 0) {
       const { camera, drawingBufferWidth, drawingBufferHeight } =
         this.viewer.scene;
-      const metresPerPixel = camera.getPixelSize(
+      const metersPerPixel = camera.getPixelSize(
         new BoundingSphere(globePosition.cartesian, 0),
         drawingBufferWidth,
         drawingBufferHeight,
       );
-      const symbolToleranceMetres = Math.min(
+      const symbolToleranceMeters = Math.min(
         tolerance,
-        metresPerPixel * SYMBOL_HIT_RADIUS_PIXELS,
+        metersPerPixel * SYMBOL_HIT_RADIUS_PIXELS,
       );
       return Promise.all(
         getWmtsHits(results, geom2056).map((hit) =>
-          this.getInfoForResult(hit, symbolToleranceMetres),
+          this.getInfoForResult(hit, symbolToleranceMeters),
         ),
       );
     }
@@ -133,7 +133,7 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
 
   private async getInfoForResult(
     { feature: result, geometry, distance, label }: WmtsHit<IdentifyResult>,
-    symbolToleranceMetres: number,
+    symbolToleranceMeters: number,
   ): Promise<LayerInfoForWmts> {
     const lang = i18next.language;
     const html = await this.service.fetchHtmlPopup(result, lang);
@@ -144,7 +144,7 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
       layerId: this.controller.layer.id,
       featureLabel: label,
       distance,
-      match: isDirectWmtsMatch(distance, geometry.type, symbolToleranceMetres)
+      match: isDirectWmtsMatch(distance, geometry.type, symbolToleranceMeters)
         ? 'direct'
         : 'nearby',
       attributes,

@@ -30,7 +30,7 @@ export interface LayerInfo {
   /** Front-to-back index of a hit returned by the scene drill pick. */
   readonly sceneOrder?: number;
 
-  /** Horizontal distance in metres from the picked location to a nearby feature. */
+  /** Horizontal distance in meters from the picked location to a nearby feature. */
   readonly distance?: number;
 
   /**

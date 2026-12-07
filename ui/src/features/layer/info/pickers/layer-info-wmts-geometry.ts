@@ -2,18 +2,18 @@ import type { Position } from 'geojson';
 import type { IdentifiedGeometry } from './layer-info-picker-for-wmts.service';
 
 // Allow for rounding in the projected service coordinates.
-const DIRECT_TOLERANCE_METRES = 0.01;
+const DIRECT_TOLERANCE_METERS = 0.01;
 
 export const isDirectWmtsMatch = (
-  distanceMetres: number,
+  distanceMeters: number,
   geometryType: IdentifiedGeometry['type'],
-  symbolToleranceMetres: number,
+  symbolToleranceMeters: number,
 ): boolean => {
   const isArea = geometryType === 'Polygon' || geometryType === 'MultiPolygon';
   const tolerance = isArea
-    ? DIRECT_TOLERANCE_METRES
-    : Math.max(DIRECT_TOLERANCE_METRES, symbolToleranceMetres);
-  return distanceMetres <= tolerance;
+    ? DIRECT_TOLERANCE_METERS
+    : Math.max(DIRECT_TOLERANCE_METERS, symbolToleranceMeters);
+  return distanceMeters <= tolerance;
 };
 
 const distanceToPoint = (point: Position, other: Position): number =>
@@ -87,7 +87,7 @@ const distanceToPolygon = (point: Position, rings: Position[][]): number => {
 };
 
 /**
- * Shortest distance from the sampled position to any part of a feature (LV95 metres).
+ * Shortest distance from the sampled position to any part of a feature (LV95 meters).
  */
 export const distanceToWmtsGeometry = (
   point: Position,

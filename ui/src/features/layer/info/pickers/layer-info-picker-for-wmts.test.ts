@@ -43,10 +43,10 @@ const ring = (x: number, y: number, size: number) => [
   [x, y],
 ];
 
-const createPicker = (metresPerPixel = 1) => {
+const createPicker = (metersPerPixel = 1) => {
   const dataSources = new DataSourceCollection();
   const zoomTo = vi.fn().mockResolvedValue(true);
-  const getPixelSize = vi.fn(() => metresPerPixel);
+  const getPixelSize = vi.fn(() => metersPerPixel);
   const viewer = {
     dataSources,
     scene: {
@@ -181,8 +181,8 @@ describe('WMTS info features', () => {
     [2, 'direct'],
   ])(
     'uses the pixel scale for identify symbols (%s m/px)',
-    async (metresPerPixel, expected) => {
-      const f = createPicker(metresPerPixel);
+    async (metersPerPixel, expected) => {
+      const f = createPicker(metersPerPixel);
       service.fetchIdentifyResults.mockResolvedValue([
         {
           featureId: 1,
