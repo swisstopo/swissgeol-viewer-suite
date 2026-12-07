@@ -10,6 +10,7 @@ import type { WmtsLayerController } from 'src/features/layer/controllers/layer-w
 import type { WmtsLayer } from 'src/features/layer/models/layer-wmts.model';
 import { makeId } from 'src/models/id.model';
 import { radiansToLv95 } from 'src/projection';
+import type { LayerPickPosition } from './layer-info-picker';
 import { LayerInfoPickerForWmts } from './layer-info-picker-for-wmts';
 import type { IdentifiedGeometry } from './layer-info-picker-for-wmts.service';
 import {
@@ -45,12 +46,12 @@ const ring = (x: number, y: number, size: number) => [
 const createPicker = (metresPerPixel = 1) => {
   const dataSources = new DataSourceCollection();
   const zoomTo = vi.fn().mockResolvedValue(true);
+  const getPixelSize = vi.fn(() => metresPerPixel);
   const viewer = {
     dataSources,
     scene: {
       requestRender: vi.fn(),
-      cameraUnderground: false,
-      camera: { getPixelSize: () => metresPerPixel },
+      camera: { getPixelSize },
       drawingBufferWidth: 800,
       drawingBufferHeight: 600,
     },
@@ -68,8 +69,10 @@ const createPicker = (metresPerPixel = 1) => {
     x,
     y,
     zoomTo,
-    pick: () =>
+    getPixelSize,
+    pick: (undergroundTerrain?: LayerPickPosition | null) =>
       picker.pick({
+        undergroundTerrain,
         distance: 8000,
         globePosition: {
           cartographic,
@@ -92,6 +95,47 @@ beforeEach(() => {
 });
 
 describe('WMTS info features', () => {
+  it('uses the underground terrain hit for the lookup and symbol scale', async () => {
+    const f = createPicker();
+    const cartographic = Cartographic.fromDegrees(8, 47, 1500);
+    const cartesian = Cartographic.toCartesian(cartographic);
+    const coordinates = radiansToLv95([
+      cartographic.longitude,
+      cartographic.latitude,
+    ]);
+    service.fetchIdentifyResults.mockResolvedValue([
+      {
+        featureId: 1,
+        geometry: { type: 'Point', coordinates },
+      },
+    ]);
+
+    const results = await f.pick({
+      globePosition: { cartographic, cartesian },
+      distance: 1500,
+    });
+
+    expect(service.fetchIdentifyResults).toHaveBeenCalledTimes(1);
+    expect(service.fetchIdentifyResults.mock.calls[0].slice(0, 2)).toEqual([
+      coordinates,
+      20,
+    ]);
+    expect(f.getPixelSize).toHaveBeenCalledWith(
+      expect.objectContaining({ center: cartesian }),
+      800,
+      600,
+    );
+    expect(results).toEqual([expect.objectContaining({ match: 'direct' })]);
+  });
+
+  it('skips both WMTS lookups when an underground click misses the terrain', async () => {
+    const f = createPicker();
+
+    expect(await f.pick(null)).toEqual([]);
+    expect(service.fetchIdentifyResults).not.toHaveBeenCalled();
+    expect(service.fetchServiceFeatureInfo).not.toHaveBeenCalled();
+  });
+
   it('keeps overlapping direct features and separates nearby features regardless of API order', async () => {
     const f = createPicker();
     service.fetchIdentifyResults.mockResolvedValue([

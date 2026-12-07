@@ -2,6 +2,8 @@ import {
   Cartesian2,
   Cartesian3,
   Cartographic,
+  Ray,
+  Scene,
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
   Viewer,
@@ -28,6 +30,7 @@ import {
 import {
   LayerInfoPicker,
   LayerPickData,
+  LayerPickPosition,
 } from 'src/features/layer/info/pickers/layer-info-picker';
 import { LayerInfoPickerForTiff } from 'src/features/layer/info/pickers/layer-info-picker-for-tiff';
 import { LayerInfo } from 'src/features/layer/info/layer-info.model';
@@ -77,7 +80,7 @@ export class LayerInfoService extends BaseService {
 
   private isPicking = false;
 
-  private nextPick: [Cartesian2, Cartesian3] | null = null;
+  private nextPick: LayerPickData | null = null;
 
   initialize(): Promise<void> {
     return (this.initialization ??= this.initializeViewer());
@@ -206,21 +209,34 @@ export class LayerInfoService extends BaseService {
   };
 
   pick2d(position: Cartesian2): void {
-    const cartesian = this.pickService.pick(position);
-    if (cartesian === null) {
+    this.pick3d(position, this.pickService.pick(position));
+  }
+
+  pick3d(windowPosition: Cartesian2, globePosition: Cartesian3 | null): void {
+    const undergroundTerrain = this.viewer.scene.cameraUnderground
+      ? this.pickUndergroundTerrain(windowPosition)
+      : undefined;
+    const position = globePosition
+      ? this.describePickPosition(globePosition)
+      : undergroundTerrain;
+    if (position == null) {
       this.reset();
       return;
     }
-    this.pick3d(position, cartesian);
+    this.enqueuePick({
+      ...position,
+      windowPosition: Cartesian2.clone(windowPosition),
+      undergroundTerrain,
+    });
   }
 
-  pick3d(windowPosition: Cartesian2, globePosition: Cartesian3): void {
+  private enqueuePick(data: LayerPickData): void {
     if (this.isPicking) {
-      this.nextPick = [windowPosition, globePosition];
+      this.nextPick = data;
       return;
     }
     this.isPicking = true;
-    void this.handlePick(windowPosition, globePosition)
+    void this.handlePick(data)
       .catch((error) => {
         console.error('Failed to pick object info', error);
         try {
@@ -238,7 +254,7 @@ export class LayerInfoService extends BaseService {
         if (this.nextPick !== null) {
           const pick = this.nextPick;
           this.nextPick = null;
-          this.pick3d(...pick);
+          this.enqueuePick(pick);
         } else {
           this.viewer.canvas.style.cursor = 'default';
         }
@@ -344,12 +360,28 @@ export class LayerInfoService extends BaseService {
     picker.destroy();
   }
 
-  private async handlePick(
+  private pickUndergroundTerrain(
     windowPosition: Cartesian2,
-    cartesian: Cartesian3,
-  ): Promise<void> {
-    const data: LayerPickData = {
-      windowPosition,
+  ): LayerPickPosition | null {
+    const { scene } = this.viewer;
+    // Like Cesium's underground camera controls, include terrain back faces.
+    const globe = scene.globe as typeof scene.globe & {
+      pickWorldCoordinates(
+        ray: Ray,
+        scene: Scene,
+        cullBackFaces: boolean,
+      ): Cartesian3 | undefined;
+    };
+    if (!globe?.show) {
+      return null;
+    }
+    const ray = scene.camera.getPickRay(windowPosition);
+    const terrain = ray && globe.pickWorldCoordinates(ray, scene, false);
+    return terrain === undefined ? null : this.describePickPosition(terrain);
+  }
+
+  private describePickPosition(cartesian: Cartesian3): LayerPickPosition {
+    return {
       globePosition: {
         cartesian,
         cartographic: Cartographic.fromCartesian(cartesian),
@@ -359,7 +391,9 @@ export class LayerInfoService extends BaseService {
         cartesian,
       ),
     };
+  }
 
+  private async handlePick(data: LayerPickData): Promise<void> {
     const revision = ++this.pickRevision;
     this.viewer.canvas.style.cursor = 'progress';
     this.destroyInfos([...this.ownedInfos]);

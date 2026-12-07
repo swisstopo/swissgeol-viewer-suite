@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, concat, from, of, Subject } from 'rxjs';
-import { Cartesian2, Cartesian3, Viewer } from 'cesium';
+import { Cartesian2, Cartesian3, Ray, Viewer } from 'cesium';
 import i18next from 'i18next';
 import {
   AnyLayer,
@@ -145,10 +145,17 @@ const setup = async (options: LayerOptions[]) => {
     controller: (id: Id<Layer>) => controllers.get(String(id)),
   };
   const canvas = { style: { cursor: 'default' } };
-  const viewer = {
-    canvas,
-    scene: { camera: { positionWC: globePosition }, requestRender: vi.fn() },
-  } as unknown as Viewer;
+  const ray = new Ray(globePosition, Cartesian3.UNIT_Z);
+  const scene = {
+    camera: { positionWC: globePosition, getPickRay: vi.fn(() => ray) },
+    cameraUnderground: false,
+    globe: {
+      show: true,
+      pickWorldCoordinates: vi.fn<() => Cartesian3 | undefined>(),
+    },
+    requestRender: vi.fn(),
+  };
+  const viewer = { canvas, scene } as unknown as Viewer;
   vi.mocked(LayerService.inject).mockResolvedValue(
     layerService as unknown as LayerService,
   );
@@ -173,6 +180,8 @@ const setup = async (options: LayerOptions[]) => {
   await service.initialize();
   return {
     service,
+    scene,
+    ray,
     pickPosition,
     pickers,
     background,
@@ -208,6 +217,33 @@ describe('LayerInfoService', () => {
     await service.initialize();
 
     expect(inputAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('shares one two-sided terrain hit across WMTS pickers when the general pick misses', async () => {
+    const f = await setup([
+      { id: 'geocover', type: LayerType.Wmts },
+      { id: 'geology', type: LayerType.Wmts },
+    ]);
+    const terrain = Cartesian3.fromDegrees(8, 47, 1500);
+    f.scene.cameraUnderground = true;
+    f.scene.globe.pickWorldCoordinates.mockReturnValue(terrain);
+    f.pickPosition.mockReturnValue(null);
+
+    f.service.pick2d(position);
+    await f.finish();
+
+    expect(f.scene.camera.getPickRay).toHaveBeenCalledExactlyOnceWith(position);
+    expect(f.scene.globe.pickWorldCoordinates).toHaveBeenCalledExactlyOnceWith(
+      f.ray,
+      f.scene,
+      false,
+    );
+    const pick = f.pickers.get('geocover')!.pick.mock.calls[0][0];
+    expect(pick.globePosition.cartesian).toBe(terrain);
+    expect(pick.undergroundTerrain?.globePosition.cartesian).toBe(terrain);
+    expect(f.pickers.get('geology')!.pick).toHaveBeenCalledExactlyOnceWith(
+      pick,
+    );
   });
 
   it('selects a scene hit and separates the remaining direct and nearby features', async () => {

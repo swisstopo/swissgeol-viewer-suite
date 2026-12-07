@@ -58,28 +58,20 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
   }
 
   async pick(pick: LayerPickData): Promise<LayerInfo[]> {
-    if (!this.controller.layer.isVisible) {
+    if (!this.controller.layer.isVisible || pick.undergroundTerrain === null) {
       return [];
     }
-    // When the camera is underground, the map/basemap surface generally
-    // isn't what's actually under the cursor (e.g. an underground slice), and
-    // the picked position (see `PickService.pickWithMath`'s ellipsoid
-    // fallback for rays that miss the terrain) is a rough approximation, not
-    // a real point on the ground. Querying geo.admin's identify service for
-    // it would be both meaningless and slow (or fail outright), so skip it.
-    if (this.viewer.scene.cameraUnderground) {
-      return [];
-    }
+    const { globePosition, distance } = pick.undergroundTerrain ?? pick;
 
     // Flow:
     // 1) Try geo.admin identify/htmlPopup when supported.
     // 2) If no results, fallback to external WMS GetFeatureInfo.
     // 3) Convert returned geometry + attributes to LayerInfo objects.
     const geom2056 = radiansToLv95([
-      pick.globePosition.cartographic.longitude,
-      pick.globePosition.cartographic.latitude,
+      globePosition.cartographic.longitude,
+      globePosition.cartographic.latitude,
     ]) as [number, number];
-    const tolerance = getTolerance(pick.distance);
+    const tolerance = getTolerance(distance);
     const lang = i18next.language;
 
     const results = this.service.shouldUseGeoAdminIdentify()
@@ -89,7 +81,7 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
       const { camera, drawingBufferWidth, drawingBufferHeight } =
         this.viewer.scene;
       const metresPerPixel = camera.getPixelSize(
-        new BoundingSphere(pick.globePosition.cartesian, 0),
+        new BoundingSphere(globePosition.cartesian, 0),
         drawingBufferWidth,
         drawingBufferHeight,
       );
