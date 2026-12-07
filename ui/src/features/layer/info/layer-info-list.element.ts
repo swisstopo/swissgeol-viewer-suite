@@ -241,7 +241,11 @@ export class LayerInfoList extends CoreElement {
             @click=${() => this.activateTab(tab)}
           >
             <span>${labels[tab]}</span>
-            <span class="badge">${count}</span>
+            ${
+              tab !== 'exact' && count > 0
+                ? html`<span class="badge">${count}</span>`
+                : nothing
+            }
           </button>`;
         })}
       </div>
