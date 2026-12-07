@@ -12,7 +12,7 @@
         },
         display_source: {
           type: 'Url',
-          url: 'https://download.swissgeol.ch/swissbedrock/release_02/swissBEDROCK_R2.cog.tif',
+          url: 'https://download.swissgeol.ch/swissbedrock/release_02/Mosaic_Release2_reducedPerimeter__ZSTD_LOD8.tif',
         },
       },
       opacity: 0.5,
@@ -138,12 +138,12 @@
         },
         display_source: {
           type: 'Url',
-          url: 'https://download.swissgeol.ch/swissbedrock/release_02/swissBEDROCK_R2.cog.tif',
+          url: 'https://download.swissgeol.ch/swissbedrock/release_02/Mosaic_Release2_reducedPerimeter__ZSTD_LOD8.tif',
         },
       },
       terrain: {
         type: 'CesiumIon',
-        asset_id: 4182502,
+        asset_id: 6232941,
       },
       opacity: 1,
       // INFOBOX

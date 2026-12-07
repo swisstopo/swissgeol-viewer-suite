@@ -47,7 +47,7 @@ services:
       TITILER_API_CORS_ORIGINS: 'http://localhost:8000'
     volumes:
       - ./titiler:/app:ro
-    mem_limit: 2g
+    mem_limit: 9g
     cpus: 1
 
 volumes:

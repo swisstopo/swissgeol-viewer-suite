@@ -2363,7 +2363,7 @@
       id: 'sa3d_SAM_profiles_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4953326,
+        asset_id: 6241970,
       },
       info_box: {
         source: 'custom',
@@ -2373,24 +2373,52 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
-    // SAM - All Faults
+    // SAM - Faults
     {
       type: 'Tiles3d',
       id: 'sa3d_SAM_faults_01',
       opacity: 0.18,
       source: {
         type: 'CesiumIon',
-        asset_id: 4953280,
+        asset_id: 6241958,
       },
       info_box: {
         source: 'custom',
@@ -2400,23 +2428,51 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
-    // SAM - Thrusts Inner Zone
+    // SAM - Inner Zone Thrusts
     {
       type: 'Tiles3d',
       id: 'sa3d_SAM_thrust_faults_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4953385,
+        asset_id: 6241959,
       },
       info_box: {
         source: 'custom',
@@ -2426,13 +2482,41 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -2442,7 +2526,7 @@
       id: 'sa3d_SAM_thrust_faults_02',
       source: {
         type: 'CesiumIon',
-        asset_id: 4953385,
+        asset_id: 6241960,
       },
       info_box: {
         source: 'custom',
@@ -2452,23 +2536,51 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
-    // SAM - Thrusts Outer Zone
+    // SAM - Outer Zone Thrusts
     {
       type: 'Tiles3d',
       id: 'sa3d_SAM_thrust_faults_03',
       source: {
         type: 'CesiumIon',
-        asset_id: 4953385,
+        asset_id: 6241967,
       },
       info_box: {
         source: 'custom',
@@ -2478,13 +2590,41 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },

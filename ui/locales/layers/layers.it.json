@@ -87,7 +87,8 @@
     "ch.swisstopo.geologie-geophysik-aeromagnetische_karte_jura": "Aeromagnetismo Altipiano/Giura 500",
     "ch.swisstopo.geologie-geophysik-aeromagnetische_karte_schweiz": "Aeromagnetismo 500",
     "ch.swisstopo.geologie-geophysik-deklination": "Declinazione 500",
-    "ch.swisstopo.geologie-geophysik-geothermie": "Flusso di calore 500",
+    "ch.swisstopo.geologie-geophysik-geothermie": "Densità di flusso termico 500",
+    "ch.swisstopo.geologie-geothermie_gradient": "Gradiente geotermico",
     "ch.swisstopo.geologie-geophysik-inklination": "Inclinazione 500",
     "ch.swisstopo.geologie-geophysik-totalintensitaet": "Intensità del campo magnetico 500",
     "ch.swisstopo.geologie-geosites": "Geositi",
@@ -204,6 +205,7 @@
     "voxel_genf_conductivity": "Rocce sciolte Ginevra - Conducibilità idraulica",
     "voxel_genf_modelling_units": "Rocce sciolte Ginevra - Unità di modellazione",
     "voxel_geomol_temp_c": "swissGEOMOL3D Modello di temperatura",
+    "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Modello di temperatura - dati",
     "voxel_sgrheintal_conductivity": "Rocce sciolte SG-Rheintal - Conducibilità idraulica",
     "voxel_visp_conductivity": "Rocce sciolte Visp - Conducibilità idraulica",
     "voxel_visp_modelling_units": "Rocce sciolte Visp - Unità di modellazione"
@@ -551,6 +553,7 @@
       "download_03": "Download (.shp)",
       "download_shp_value": "Scarica (.shp)",
       "download_shp_url_j3d_profiles": "https://download.swissgeol.ch/download-data/swissJURA3D/MA1/swissJURA3D_MA1_Profiles_SHP_20260318.zip",
+      "download_ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Download dati",
       "contact_url_rocklab_mont-terri": "https://www.mont-terri.ch/fr/contacts",
       "contact_value_rocklab_mont-terri": "https://www.mont-terri.ch/ > contacts"
     },
@@ -558,20 +561,26 @@
       "j3d_horizon": {
         "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
         "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.pdf"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.pdf"
       },
       "j3d_faults": {
         "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
         "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.pdf"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.pdf"
       },
       "j3d_profiles": {
         "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
         "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.pdf"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.pdf"
+      },
+      "j3d_profiles_all": {
+        "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
+        "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/MA1_Uebersichtskarte_und_Legende_FR_viewer-alle_Profile.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/MA1_Uebersichtskarte_und_Legende_FR_viewer-alle_Profile.pdf"
       },
       "rocklab_mont-terri_tunnel": {
         "title": "Laboratorio sotterreneo Mont Terri",
@@ -605,9 +614,15 @@
       },
       "voxel_geomol_temp_c": {
         "title": "Modello di temperatura - dati - Modello di temperatura del sottosuolo dell'altopiano svizzero - dati di input e limite del modello (Ufficio federale di topografia swisstopo)",
+        "description": "Questo dataset mostra la distribuzione tridimensionale della temperatura nel sottosuolo sotto forma di modello voxel. Uno dei parametri principali utilizzati per valutare il potenziale geotermico del Bacino molassico svizzero è la distribuzione della temperatura del sottosuolo. Il modello di temperatura GeoMol15 mostra la distribuzione della temperatura nel sottosuolo dell’altopiano svizzero, dalla quota di superficie fino a una profondità di 9'000 m sotto il livello medio del mare. Il modello volumetrico di base (modello voxel) è composto da celle di taglia 1000 x 1000 x 100 metri. Questo modello voxel è derivato sia dai dati interpretati relativi alla temperatura di superficie sia da un modello di temperatura del sottosuolo non pubblicato (metodo degli elementi finiti; Geowatt AG, 2015).  Quest’ultimo si basa a sua volta principalmente su 31 profili verticali di temperatura e sulle superfici orizzontali tratte dell'Atlante sismico del Bacino molassico svizzero (2012). Il metodo di modellamento della temperatura considera unicamente il flusso termico conduttivo e non il flusso convettivo. Dal modello voxel è stata ricavata una serie di dataset di temperatura che rappresentano varie isoterme, temperature su determinati orizzonti o temperature a profondità situate sotto le quote di superficie. È consigliato di usare questo dataset in combinazione con i dataset del modello di temperature GeoMol15. Alcuni dataset relativi ai modelli di temperatura GeoMol15 sono disponibili per la consultazione online su map.geo.admin.ch, nella sezione Energia > Geotermia.",
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperatura_ModelloVolumetrico.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperatura_ModelloVolumetrico.png"
+      },
+      "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": {
+        "title": "Modello di temperatura - dati - Modello di temperatura del sottosuolo dell'altopiano svizzero - dati di input e limite del modello (Ufficio federale di topografia swisstopo)",
         "description": "Questo dataset mostra la posizione dei dati di input e il perimetro del modello di temperatura GeoMol15 (metodo degli elementi finiti; Geowatt AG, 2015). Le posizioni dei dati di input mostrate in questo dataset includono le perforazioni esistenti, di cui una è fittizia. Uno dei parametri principali utilizzati per valutare il potenziale geotermico del Bacino molassico svizzero è la distribuzione della temperatura del sottosuolo. Il modello di temperatura GeoMol15 mostra la distribuzione della temperatura nel sottosuolo dell’altopiano svizzero, dalla quota di superficie fino a una profondità di 9'000 m sotto il livello medio del mare. Il modello volumetrico di base (modello voxel) è composto da celle di taglia 1000 x 1000 x 100 metri. Questo modello voxel è derivato sia dai dati interpretati relativi alla temperatura di superficie sia da un modello di temperatura del sottosuolo non pubblicato (metodo degli elementi finiti; Geowatt AG, 2015).  Quest’ultimo si basa a sua volta principalmente su 31 profili verticali di temperatura e sulle superfici orizzontali tratte dell'Atlante sismico del Bacino molassico svizzero (2012). Il metodo di modellamento della temperatura considera unicamente il flusso termico conduttivo e non il flusso convettivo. Dal modello voxel è stata ricavata una serie di dataset di temperatura che rappresentano varie isoterme, temperature su determinati orizzonti o temperature a profondità situate sotto le quote di superficie. È consigliato di usare questo dataset in combinazione con i dataset del modello di temperature GeoMol15. Alcuni dataset relativi ai modelli di temperatura GeoMol15 sono disponibili per la consultazione online su map.geo.admin.ch, nella sezione Energia > Geotermia.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/GMT15/Modello_di_Temperatura_Dati.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/GMT15/Modello_di_Temperatura_Dati.png"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperature_Model_Data.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperature_Model_Data.png"
       },
       "temp_iso_60": {
         "title": "Elevazione isotherma 60 °C - Modello di temperatura del sottosuolo dell'altopiano svizzero - elevazione dell'isoterma 60 °C (Ufficio federale di topografia swisstopo)",
