@@ -140,10 +140,6 @@ export function getTargetParam(): Cartesian3 | undefined {
   );
 }
 
-export function getZoomDebugParam(): boolean {
-  return getURLSearchParams().has('zoomDebug');
-}
-
 export function syncStoredView(
   stored: string,
   skipParams: string[] = [

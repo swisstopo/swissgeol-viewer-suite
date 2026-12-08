@@ -13,6 +13,7 @@ WORKDIR /app/ui
 RUN --mount=type=secret,id=github_token \
     GITHUB_TOKEN=$(cat /run/secrets/github_token) \
     npm install --ignore-scripts \
+    && npm run postinstall \
     && npm run build --omit=dev
 
 # Pinned to the current patched release (nginx.org/en/security_advisories.html).

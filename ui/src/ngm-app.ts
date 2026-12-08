@@ -26,7 +26,6 @@ import { setupViewer } from './viewer';
 import {
   getCameraView,
   getTopicOrProject,
-  getZoomDebugParam,
   getZoomToPosition,
   rewriteParams,
   syncCamera,
@@ -58,7 +57,6 @@ import {
   NavigationStyle,
   readNavigationStyle,
 } from 'src/features/controls/navigation-style.model';
-import { when } from 'lit/directives/when.js';
 import { until } from 'lit/directives/until.js';
 
 const SKIP_STEP2_TIMEOUT = 5000;
@@ -135,9 +133,6 @@ export class NgmApp extends LitElementI18n {
 
   @state()
   accessor showProjectSelector = false;
-
-  @state()
-  accessor showZoomDebug = getZoomDebugParam();
 
   @query('ngm-cam-configuration')
   accessor camConfigElement;
@@ -575,10 +570,6 @@ export class NgmApp extends LitElementI18n {
             <ngm-ogc-queue></ngm-ogc-queue>
           </div>
           <control-speed-indicator></control-speed-indicator>
-          ${when(
-            this.showZoomDebug,
-            () => html`<control-zoom-debug></control-zoom-debug>`,
-          )}
         </div>
       </main>
     `;

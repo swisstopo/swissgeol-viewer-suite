@@ -1,0 +1,433 @@
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/Controller.js b/node_modules/@cesium/engine/Source/Scene/Controllers/Controller.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/Controller.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/Controller.js
+@@ -14,6 +14,10 @@
+ class Controller {
+   /**
+    * Determines if the controller is enabled and should be updated by the host scene.
++   * <p>
++   * A disabled controller ignores input. Implementations should cancel any input in progress, such as a drag, when disabled,
++   * and discard any input received while disabled, along with any remaining motion such as inertia, when enabled again.
++   * </p>
+    * @type {boolean}
+    */
+   get enabled() {
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/ControllerHost.js b/node_modules/@cesium/engine/Source/Scene/Controllers/ControllerHost.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/ControllerHost.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/ControllerHost.js
+@@ -25,6 +25,17 @@
+    */
+   get controllerCount() {
+     return this._controllers.length;
++  }
++
++  /**
++   * The controllers registered to this host, in the order they are updated. A shallow copy is returned, so modifying the array does not modify the controllers registered with the host.
++
++
++   * @type {Controller[]}
++   * @readonly
++   */
++  get controllers() {
++    return this._controllers.slice();
+   }
+ 
+   /**
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/HybridScreenSpacePanCameraController.js b/node_modules/@cesium/engine/Source/Scene/Controllers/HybridScreenSpacePanCameraController.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/HybridScreenSpacePanCameraController.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/HybridScreenSpacePanCameraController.js
+@@ -29,12 +29,19 @@
+     this.angleThreshold = CesiumMath.toRadians(125);
+   }
+ 
++  /**
++   * Determines if the controller is enabled and should be updated by the host scene. Also enables or disables the
++   * {@link HybridScreenSpacePanCameraController#mapController} and {@link HybridScreenSpacePanCameraController#elevatorController}.
++   * @type {boolean}
++   */
+   get enabled() {
+     return this._enabled;
+   }
+ 
+   set enabled(value) {
+     this._enabled = value;
++    this._elevatorController.enabled = value;
++    this._mapController.enabled = value;
+   }
+ 
+   /**
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceElevatorCameraController.js b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceElevatorCameraController.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceElevatorCameraController.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceElevatorCameraController.js
+@@ -132,12 +132,17 @@
+     return this._enabled;
+   }
+   set enabled(value) {
++    if (value === this._enabled) {
++      return;
++    }
+     this._enabled = value;
+ 
+     if (value) {
+       this._lastUpdateTime = getTimestamp();
+       this._panDelta.x = 0;
+       this._panDelta.y = 0;
++      this._panVelocity.x = 0;
++      this._panVelocity.y = 0;
+     } else if (defined(this._dragInputState)) {
+       this._dragInputState.isDragging = false;
+     }
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceMapCameraController.js b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceMapCameraController.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceMapCameraController.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceMapCameraController.js
+@@ -131,11 +131,16 @@
+     return this._enabled;
+   }
+   set enabled(value) {
++    if (value === this._enabled) {
++      return;
++    }
+     this._enabled = value;
+ 
+     if (value) {
+       this._panDelta.x = 0;
+       this._panDelta.y = 0;
++      this._panVelocity.x = 0;
++      this._panVelocity.y = 0;
+     } else if (defined(this._dragInputState)) {
+       this._dragInputState.isDragging = false;
+     }
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceTiltOrbitCameraController.js b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceTiltOrbitCameraController.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceTiltOrbitCameraController.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceTiltOrbitCameraController.js
+@@ -133,7 +133,7 @@
+     this._axis = new Cartesian3();
+ 
+     /**
+-     * The amount at which the camera tilts per dragged pixel. A value of 1.0 means that dragging the mouse across the entire canvas will tilt the camera by 90 degrees.
++     * The amount at which the camera tilts per dragged pixel. A value of 1.0 means that dragging the mouse across the entire canvas will tilt the camera by 90 degrees. A negative value reverses the tilt direction.
+      * @type {number}
+      * @default 2.0
+      */
+@@ -168,7 +168,7 @@
+     this.minimumTiltVelocity = CesiumMath.EPSILON20;
+ 
+     /**
+-     * The amount at which the camera orbits per dragged pixel. A value of 1.0 means that dragging the mouse across the entire canvas will orbit the camera by 180 degrees.
++     * The amount at which the camera orbits per dragged pixel. A value of 1.0 means that dragging the mouse across the entire canvas will orbit the camera by 180 degrees. A negative value reverses the orbit direction.
+      * @type {number}
+      * @default 2.0
+      */
+@@ -232,12 +232,17 @@
+     return this._enabled;
+   }
+   set enabled(value) {
++    if (value === this._enabled) {
++      return;
++    }
+     this._enabled = value;
+ 
+     if (value) {
+       this._lastUpdateTime = getTimestamp();
+       this._dragDelta.x = 0.0;
+       this._dragDelta.y = 0.0;
++      this.orbitVelocity = 0.0;
++      this.tiltVelocity = 0.0;
+     } else if (defined(this._dragInputState)) {
+       this._dragInputState.isDragging = false;
+     }
+@@ -414,7 +419,7 @@
+ 
+     // Apply critical damping
+     const maxSpeed = this.dampingEnabled
+-      ? this.maximumOrbitVelocity * this.orbitMagnitude
++      ? this.maximumOrbitVelocity * Math.abs(this.orbitMagnitude)
+       : undefined;
+     const smoothTime = this.dampingEnabled
+       ? this.orbitAnimationDuration
+@@ -518,7 +523,7 @@
+     const targetTiltAngle = currentTiltAngle + amount;
+ 
+     const maxSpeed = this.dampingEnabled
+-      ? this.maximumTiltVelocity * this.tiltMagnitude
++      ? this.maximumTiltVelocity * Math.abs(this.tiltMagnitude)
+       : undefined;
+     const smoothTime = this.dampingEnabled
+       ? this.tiltAnimationDuration
+@@ -630,6 +635,7 @@
+           this.maximumMovementRatio,
+         );
+         dy *= this.tiltMagnitude * CesiumMath.PI;
++
+         this.tilt(camera, target, axis, dy, dt, ellipsoid);
+       }
+     }
+diff --git a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceZoomCameraController.js b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceZoomCameraController.js
+--- a/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceZoomCameraController.js
++++ b/node_modules/@cesium/engine/Source/Scene/Controllers/ScreenSpaceZoomCameraController.js
+@@ -127,7 +127,7 @@
+     /**
+      * Enable or disable inertia when zooming. When enabled, the camera will continue to move after the user input stops, gradually slowing down based on {@link ScreenSpaceZoomCameraController#inertialDecay}.
+      * @type {boolean}
+-     * @default true
++     * @default false
+      */
+     this.inertiaEnabled = false;
+ 
+@@ -139,28 +139,28 @@
+     this.inertialDecay = 6.0;
+ 
+     /**
++     * The minimum distance from the zoom target that the camera can zoom in to. Zoom speed is proportional to the remaining distance to the pick target.
++     * @type {number}
++     * @default 0.0
++     */
++    this.minimumZoomDistance = 0.0;
++
++    /**
++     * The maximum distance from the zoom target used to scale the zoom speed. The camera zooms out at a speed proportional to its distance from the target, up to this distance.
++     * @type {number}
++     * @default 100000.0
++     */
++    this.maximumZoomDistance = 100000.0;
++
++    /**
+      * @private
+-     * @type number
+-     * @default 0.0
+-     */
+-    this.minimumZoomDistance = 0.0;
+-
+-    /**
+-     * Maximum distance from the zoom target that the camera can move away.
+-     * @type {number}
+-     * @default 100000.0
+-     */
+-    this.maximumZoomDistance = 100000.0;
+-
+-    /**
+-     * @private
+      * @type {number}
+      * @default CesiumMath.EPSILON20
+      */
+     this.minimumZoomVelocity = CesiumMath.EPSILON20;
+ 
+     /**
+-     * The maximum zoom velocity in meters per second. This limits the speed at which the camera can zoom in and out.
++     * The maximum speed of the inertial zoom that continues after user input stops. Only applies when {@link ScreenSpaceZoomCameraController#inertiaEnabled} is <code>true</code>.
+      * @type {number}
+      * @default 1.0
+      */
+@@ -182,6 +182,9 @@
+ 
+     this._target = new Cartesian3();
+     this._zoomDirection = new Cartesian3();
++    this._zoomDistance = 0.0;
++    // The damped quantity is the fraction of the remaining distance to move per frame, so that
++    // momentum scales down with the distance to the target.
+     this._zoomDampenedResults = {
+       velocity: 0.0,
+       value: 0.0,
+@@ -195,6 +198,9 @@
+     return this._enabled;
+   }
+   set enabled(value) {
++    if (value === this._enabled) {
++      return;
++    }
+     this._enabled = value;
+ 
+     if (value) {
+@@ -202,6 +208,8 @@
+       this._scrollDelta = 0.0;
+       this._dragDelta.x = 0.0;
+       this._dragDelta.y = 0.0;
++      this._zoomInputVelocity = 0.0;
++      this.zoomVelocity = 0.0;
+     } else if (defined(this._dragInputState)) {
+       this._dragInputState.isDragging = false;
+     }
+@@ -226,11 +234,6 @@
+     for (const input of this.scrollInputs) {
+       handler.setInputAction(this._handleZoom.bind(this), input);
+     }
+-
+-    handler.setInputAction(
+-      this._handleZoomPosition.bind(this),
+-      ScreenSpaceEventType.MOUSE_MOVE,
+-    );
+ 
+     this._dragInputState = ScreenSpaceInputBindings.registerDragInputBindings(
+       handler,
+@@ -240,6 +243,15 @@
+         change: this._handleDrag.bind(this),
+       },
+     );
++
++    // Compose actions, otherwise the zoom position handler would overwrite the drag move handler.
++    const dragMove = handler.getInputAction(ScreenSpaceEventType.MOUSE_MOVE);
++    handler.setInputAction((event) => {
++      this._handleZoomPosition(event);
++      if (defined(dragMove)) {
++        dragMove(event);
++      }
++    }, ScreenSpaceEventType.MOUSE_MOVE);
+   }
+ 
+   /**
+@@ -264,16 +276,16 @@
+   }
+ 
+   /**
+-   * The current zoom distance of the camera in meters. This is the distance from the camera to the zoom target.
++   * The distance in meters the camera moved toward the zoom target during the last update.
+    * @type {number}
+    * @private
+    */
+   get zoomDistance() {
+-    return this._zoomDampenedResults.value;
+-  }
+-
+-  /**
+-   * The current zoom velocity of the camera in radians per second.
++    return this._zoomDistance;
++  }
++
++  /**
++   * The current zoom velocity, in fractions of the remaining distance to the zoom target per second.
+    * @type {number}
+    * @private
+    */
+@@ -282,7 +294,7 @@
+   }
+ 
+   /**
+-   * The current zoom velocity of the camera in radians per second.
++   * The current zoom velocity, in fractions of the remaining distance to the zoom target per second.
+    * @type {number}
+    * @private
+    */
+@@ -339,35 +351,59 @@
+     const { camera, ellipsoid } = scene;
+ 
+     let direction = camera.direction;
+-    let distance =
+-      Cartesian3.magnitude(camera.positionWC) - ellipsoid.maximumRadius;
++    let distance = 0.0;
+ 
+     let windowPosition = this.isDragging
+       ? this._screenSpaceDragPosition
+       : this._screenSpaceScrollPosition;
+-    if (!this.useDragPosition) {
++    if (!this.usePointerPosition) {
+       windowPosition = this._screenSpaceOrigin;
+       windowPosition.x = clientWidth / 2.0;
+       windowPosition.y = clientHeight / 2.0;
+     }
+     const target = this.pickWorldPosition(scene, windowPosition, this._target);
+     if (defined(target)) {
+-      direction = Cartesian3.subtract(
++      const toTarget = Cartesian3.subtract(
+         target,
+         camera.positionWC,
+         this._zoomDirection,
+       );
+-      direction = Cartesian3.normalize(direction, this._zoomDirection);
+-      distance = Cartesian3.distance(target, camera.positionWC);
+-    }
+-
+-    distance = CesiumMath.clamp(
++      distance = Cartesian3.magnitude(toTarget);
++      // At the target (distance = 0) keep the camera's direction to avoid a division by 0.
++      if (distance > 0.0) {
++        direction = Cartesian3.divideByScalar(
++          toTarget,
++          distance,
++          this._zoomDirection,
++        );
++      }
++    } else {
++      // Without a target, scale the zoom by the camera's distance from the ellipsoid surface.
++      const surface = ellipsoid.scaleToGeodeticSurface(
++        camera.positionWC,
++        this._target,
++      );
++      if (defined(surface)) {
++        distance = Cartesian3.distance(surface, camera.positionWC);
++      }
++    }
++
++    const { minimumZoomDistance, maximumZoomDistance } = this;
++    // Zooming in is proportional to the distance remaining above the minimum, so the camera always stops there.
++    const zoomInScale = CesiumMath.clamp(
++      distance - minimumZoomDistance,
++      0.0,
++      maximumZoomDistance,
++    );
++
++    // Zooming out is proportional to the distance, so even at the minimum distance, we can still zoom out.
++    const zoomOutScale = CesiumMath.clamp(
+       distance,
+-      distance > 0.0 ? this.minimumZoomDistance : -this.maximumZoomDistance,
+-      distance > 0.0 ? this.maximumZoomDistance : -this.minimumZoomDistance,
+-    );
+-
+-    const zoom = dz * distance * this.zoomDistanceRatio;
++      minimumZoomDistance,
++      maximumZoomDistance,
++    );
++
++    const zoom = dz * this.zoomDistanceRatio;
+ 
+     const smoothTime = this.dampingEnabled
+       ? this.zoomAnimationDuration
+@@ -382,7 +418,16 @@
+       this._zoomDampenedResults,
+     );
+ 
+-    camera.move(direction, this.zoomDistance);
++    // Applying the damped fraction to the current distance lets momentum decay as the camera nears the minimum.
++    const fraction = CesiumMath.clamp(
++      this._zoomDampenedResults.value,
++      -1.0,
++      1.0,
++    );
++
++    this._zoomDistance =
++      fraction * (fraction > 0.0 ? zoomInScale : zoomOutScale);
++    camera.move(direction, this._zoomDistance);
+ 
+     // Reset for next frame
+     this._lastUpdateTime = getTimestamp();
+diff --git a/node_modules/@cesium/engine/index.d.ts b/node_modules/@cesium/engine/index.d.ts
+--- a/node_modules/@cesium/engine/index.d.ts
++++ b/node_modules/@cesium/engine/index.d.ts
+@@ -20281,6 +20281,10 @@
+  */
+ export class ControllerHost {
+     /**
++     * The controllers registered to this host, in the order they are updated. Modifying the returned shallow copy does not change the host.
++     */
++    readonly controllers: Controller[];
++    /**
+      * The number of controllers registered to this host.
+      */
+     readonly controllerCount: number;
+@@ -20802,11 +20806,15 @@
+      */
+     inertialDecay: number;
+     /**
+-     * Maximum distance from the zoom target that the camera can move away.
++     * The minimum distance from the zoom target that the camera can zoom in to. Zoom speed is proportional to the remaining distance to the pick target.
++     */
++    minimumZoomDistance: number;
++    /**
++     * The maximum distance from the zoom target used to scale the zoom speed. The camera zooms out at a speed proportional to its distance from the target, up to this distance.
+      */
+     maximumZoomDistance: number;
+     /**
+-     * The maximum zoom velocity in meters per second. This limits the speed at which the camera can zoom in and out.
++     * The maximum speed of the inertial zoom that continues after user input stops. Only applies when {@link ScreenSpaceZoomCameraController#inertiaEnabled} is <code>true</code>.
+      */
+     maximumZoomVelocity: number;
+     /**

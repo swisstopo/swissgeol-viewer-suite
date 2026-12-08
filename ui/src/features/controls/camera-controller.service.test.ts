@@ -189,6 +189,15 @@ describe('CameraControllerService navigation style', () => {
     vi.unstubAllGlobals();
   });
 
+  it('uses the terrain-aware picker directly with the stock zoom standoff', () => {
+    const { service } = create();
+    expect(service.zoomController.usePointerPosition).toBe(true);
+    expect(service.zoomController.minimumZoomDistance).toBe(2);
+    expect(service.zoomController.pickWorldPosition).toBe(
+      pickWorldPositionWithDepthBuffer,
+    );
+  });
+
   it('applies the stored style on construction', () => {
     const { service } = create('swissgeol_navigation_style=modelling');
     expect(service.navigationStyle).toBe(NavigationStyle.Modelling);
@@ -227,6 +236,23 @@ describe('CameraControllerService navigation style', () => {
     expect(viewer.addController).not.toHaveBeenCalledWith(
       service.zoomController,
     );
+  });
+
+  it('clears gestures and inertia before reattaching input controllers', () => {
+    const { service } = create();
+    const viewer = { addController: vi.fn(), removeController: vi.fn() };
+    (service as unknown as { viewer: unknown }).viewer = viewer;
+    service.addController(service.zoomController);
+    const enabled = vi.spyOn(service.zoomController, 'enabled', 'set');
+
+    service.enableInputs = false;
+    service.enableInputs = true;
+
+    expect(enabled.mock.calls).toEqual([[false], [true]]);
+    expect(viewer.removeController).toHaveBeenCalledWith(
+      service.zoomController,
+    );
+    expect(viewer.addController).toHaveBeenCalledTimes(2);
   });
 
   it('does not attach controllers while inputs are disabled', () => {

@@ -9,6 +9,7 @@ import {
   Scene,
   ScreenSpaceMapCameraController,
   ScreenSpaceTiltOrbitCameraController,
+  ScreenSpaceZoomCameraController,
   Viewer,
 } from 'cesium';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
@@ -22,11 +23,11 @@ import {
 import { KeyboardNavigationService } from 'src/features/controls/keyboard-navigation.service';
 import { patchTiltNadirGimbalLock } from 'src/features/controls/patch-tilt-nadir-gimbal-lock';
 import { patchLegacyCameraController } from 'src/features/controls/patch-legacy-camera-controller';
-import { ApproachLimitedZoomCameraController } from 'src/features/controls/approach-limited-zoom.controller';
 import { handleScenePickingError } from 'src/services/pick.service';
 import { pickPositionWithRay } from 'src/cesiumutils';
 
 const BASE_ZOOM_DISTANCE_RATIO = 0.1;
+const ZOOM_STANDOFF = 2;
 
 /**
  * Custom pick function that uses the depth buffer first (picks actual rendered
@@ -43,9 +44,8 @@ const BASE_ZOOM_DISTANCE_RATIO = 0.1;
  * point on the WGS84 ellipsoid, i.e. *below* the actual ground — by up to
  * several kilometres in the Alps. Every consumer of this function measures the
  * distance to the returned point, so the result is a distance that is far too
- * large: the zoom controller's approach limiter then permits steps that are
- * multiples of the real distance to the surface and the camera shoots through
- * the (visible) terrain. Ray-casting the terrain first keeps the target on the
+ * large: the zoom controller can then move through the visible terrain on
+ * the way to its target. Ray-casting the terrain first keeps the target on the
  * surface the user actually sees, whatever the globe's opacity is.
  */
 export function pickWorldPositionWithDepthBuffer(
@@ -148,7 +148,7 @@ export class CameraControllerService extends BaseService {
 
   readonly tiltController = new ScreenSpaceTiltOrbitCameraController();
 
-  readonly zoomController = new ApproachLimitedZoomCameraController();
+  readonly zoomController = new ScreenSpaceZoomCameraController();
 
   private readonly navigationStyleSubject = new BehaviorSubject(
     readNavigationStyle(),
@@ -170,21 +170,16 @@ export class CameraControllerService extends BaseService {
     this.tiltController.orbitMagnitude = -2.0;
     this.tiltController.maximumOrbitVelocity = -CesiumMath.TWO_PI;
 
-    // A browser wheel notch (`deltaY = 100`) becomes `dz = 20` after
-    // `zoomSensitivity`, so one notch travels roughly
-    // `20 * zoomDistanceRatio * distance`, smoothed over `zoomAnimationDuration`.
-    // `0.1` puts a single notch at ~7% of the distance to the zoom target, which
-    // matches the legacy monolithic controller (`zoomFactor * 7.5°/notch`) and is
-    // noticeably calmer than Cesium's `0.4` default.
+    // Retain the viewer's wheel sensitivity and Shift + wheel speed scaling.
     this.zoomController.zoomDistanceRatio = BASE_ZOOM_DISTANCE_RATIO;
+    this.zoomController.usePointerPosition = true;
+    this.zoomController.minimumZoomDistance = ZOOM_STANDOFF;
 
     // Use depth-buffer-aware picking for correct underground behavior.
     // Panning only picks once per drag, see `anchorPickToDrag`.
+    this.zoomController.pickWorldPosition = pickWorldPositionWithDepthBuffer;
     this.tiltController.pickWorldPosition = pickWorldPositionWithDepthBuffer;
     this.panController.pickWorldPosition = this.panAnchor.pickWorldPosition;
-    // The zoom controller resolves its own target from the tracked pointer
-    // position, so it takes the pick function through a dedicated property.
-    this.zoomController.pickGeometryPosition = pickWorldPositionWithDepthBuffer;
 
     // Fix CesiumJS's nadir/zenith heading-flip gimbal lock bug (see the
     // function doc for the full root-cause analysis and links).
@@ -220,11 +215,10 @@ export class CameraControllerService extends BaseService {
     // Every drag starts with a pointer press on the element the controllers
     // listen on, so this makes the pan pick a new anchor for each drag.
     // The capture phase ensures that no other listener can swallow the event.
-    viewer.cesiumWidget.container.addEventListener(
-      'pointerdown',
-      () => this.panAnchor.reset(),
-      { capture: true },
-    );
+    const inputElement = viewer.cesiumWidget.container;
+    inputElement.addEventListener('pointerdown', () => this.panAnchor.reset(), {
+      capture: true,
+    });
 
     // Add the new modular controllers
     this.addController(this.panController);
@@ -261,7 +255,7 @@ export class CameraControllerService extends BaseService {
       (
         | ScreenSpaceMapCameraController
         | ScreenSpaceTiltOrbitCameraController
-        | ApproachLimitedZoomCameraController
+        | ScreenSpaceZoomCameraController
       ),
       typeof bindings.pan,
     ][] = [
@@ -277,7 +271,7 @@ export class CameraControllerService extends BaseService {
         this.isInputsEnabled &&
         this.activeControllers.has(controller);
       if (isAttached) {
-        this.viewer.removeController(controller);
+        this.detachController(controller);
       }
       controller.dragInputs = dragInputs.map((input) => ({ ...input }));
       if (isAttached) {
@@ -306,7 +300,7 @@ export class CameraControllerService extends BaseService {
       }
     } else {
       for (const controller of this.activeControllers) {
-        this.viewer.removeController(controller);
+        this.detachController(controller);
       }
     }
   }
@@ -328,7 +322,17 @@ export class CameraControllerService extends BaseService {
   removeController(controller: Controller): void {
     const wasActive = this.activeControllers.delete(controller);
     if (wasActive && this.viewer) {
-      this.viewer.removeController(controller);
+      this.detachController(controller);
+    }
+  }
+
+  private detachController(controller: Controller): void {
+    this.viewer.removeController(controller);
+    if (controller.enabled) {
+      // Rebinding and tool suspension destroy the handlers. Clear the previous
+      // gesture's inertia as well, before the host reattaches the controller.
+      controller.enabled = false;
+      controller.enabled = true;
     }
   }
 }

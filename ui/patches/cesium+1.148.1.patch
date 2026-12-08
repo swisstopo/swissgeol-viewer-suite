@@ -1,0 +1,32 @@
+diff --git a/node_modules/cesium/Source/Cesium.d.ts b/node_modules/cesium/Source/Cesium.d.ts
+--- a/node_modules/cesium/Source/Cesium.d.ts
++++ b/node_modules/cesium/Source/Cesium.d.ts
+@@ -14892,6 +14892,10 @@
+  * Creates an instance of a <code>ControllerHost</code>. Typically, a <code>ControllerHost</code> is created by the Scene constructor and accessed via {@link Scene#controllerHost}.
+  */
+ export declare class ControllerHost {
++  /**
++   * The controllers registered to this host, in the order they are updated. Modifying the returned shallow copy does not change the host.
++   */
++  readonly controllers: Controller[];
+   /**
+    * The number of controllers registered to this host.
+    */
+@@ -48152,11 +48156,15 @@
+    */
+   inertialDecay: number;
+   /**
+-   * Maximum distance from the zoom target that the camera can move away.
++   * The minimum distance from the zoom target that the camera can zoom in to. Zoom speed is proportional to the remaining distance to the pick target.
++   */
++  minimumZoomDistance: number;
++  /**
++   * The maximum distance from the zoom target used to scale the zoom speed. The camera zooms out at a speed proportional to its distance from the target, up to this distance.
+    */
+   maximumZoomDistance: number;
+   /**
+-   * The maximum zoom velocity in meters per second. This limits the speed at which the camera can zoom in and out.
++   * The maximum speed of the inertial zoom that continues after user input stops. Only applies when {@link ScreenSpaceZoomCameraController#inertiaEnabled} is <code>true</code>.
+    */
+   maximumZoomVelocity: number;
+   /**
