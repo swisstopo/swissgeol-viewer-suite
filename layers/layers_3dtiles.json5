@@ -1233,7 +1233,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10486,
+          id: 10486, // <-- Change to new ID
         },
         display_source: {
           type: 'CesiumIon',
@@ -1253,6 +1253,13 @@
           {
             key: 'description',
             value: { key: 'description_value', url: 'description_url' },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
