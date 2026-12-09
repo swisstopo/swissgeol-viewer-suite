@@ -681,7 +681,7 @@
       "download_obj_url_top_mus": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_Horizons_TMus_OBJ_20261216.zip",
       "download_obj_url_base_mes": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_Horizons_BMes_OBJ_20261216.zip",
       "download_obj_url_top_carb": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_Horizons_TCarb_OBJ_20261216.zip",
-      "download_obj_url_base_pc": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_Horizons_BPC_20261216.zip",
+      "download_obj_url_base_pc": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_Horizons_BPC_OBJ_20261216.zip",
       "download_obj_url_base_pc_vermutet": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_Horizons_BPC_vermutet_OBJ_20261216.zip",
       "download_obj_url_geomol_faults": "https://download.swissgeol.ch/download-data/swissGEOMOL3D/GM26_FaultZones_OBJ_20261216.zip",
       "download_movz_value_geomol": "Download (.movz)",
