@@ -26,6 +26,8 @@ import {
   Cartesian3,
 } from 'cesium';
 import { DEFAULT_UPLOADED_GEOJSON_COLOR } from 'src/constants';
+import { HighlightColorMaterialProperty } from 'src/features/layer/utils/highlight-color-material-property';
+import { HighlightBillboardColorProperty } from 'src/features/layer/utils/highlight-billboard-color-property';
 import { makeId } from 'src/models/id.model';
 import {
   GeoJsonFeatureCollection,
@@ -55,6 +57,12 @@ export class GeoJsonLayerController extends BaseLayerController<GeoJsonLayer> {
    */
   get terrain(): Cesium3DTileset | null {
     return this.terrainController?.tileset ?? null;
+  }
+
+  override ownsSceneObject(object: Cesium3DTileset | Entity): boolean {
+    return (
+      object instanceof Entity && this.dataSource?.entities.contains(object)
+    );
   }
 
   zoomIntoView() {
@@ -380,23 +388,30 @@ export class GeoJsonLayerController extends BaseLayerController<GeoJsonLayer> {
         const props = ent.properties?.getValue(now);
         const hex = props?.['marker-color'];
         if (typeof hex === 'string') {
-          const color = Color.fromAlpha(Color.fromCssColorString(hex), opacity);
-          ent.billboard.color = new ConstantProperty(color);
+          const baseColor = new ConstantProperty(
+            Color.fromAlpha(Color.fromCssColorString(hex), opacity),
+          );
+          const { color } = ent.billboard;
+          if (color instanceof HighlightBillboardColorProperty) {
+            color.setBaseColor(baseColor);
+          } else {
+            ent.billboard.color = baseColor;
+          }
         }
       }
-      if (ent.polygon) {
-        const polygon = ent.polygon;
-        const base = polygon.material.getValue(now).color;
-        polygon.material = new ColorMaterialProperty(
-          Color.fromAlpha(base, opacity),
-        );
-      }
-      if (ent.polyline) {
-        const line = ent.polyline;
-        const base = line.material.getValue(now).color;
-        line.material = new ColorMaterialProperty(
-          Color.fromAlpha(base, opacity),
-        );
+      for (const geometry of [ent.polygon, ent.polyline]) {
+        if (geometry == null) {
+          continue;
+        }
+        const material = geometry.material;
+        if (material instanceof HighlightColorMaterialProperty) {
+          material.setOpacity(opacity);
+        } else {
+          const base = material.getValue(now).color;
+          geometry.material = new ColorMaterialProperty(
+            Color.fromAlpha(base, opacity),
+          );
+        }
       }
     }
   }

@@ -26,8 +26,9 @@ import {
 import {
   getUnitKey,
   setUnitHighlight,
-  UnitKey,
 } from 'src/features/layer/utils/tiles3d-color-style';
+import { HighlightColorMaterialProperty } from 'src/features/layer/utils/highlight-color-material-property';
+import { HighlightBillboardColorProperty } from 'src/features/layer/utils/highlight-billboard-color-property';
 import NavToolsStore from 'src/store/navTools';
 import { TemplateResult } from 'lit';
 import {
@@ -75,76 +76,14 @@ const isVectorTileFeature = (feature: unknown): feature is VectorTileFeature =>
   typeof (feature as VectorTileFeature & Record<string, unknown>)
     .addPrimitiveByCollection === 'function';
 
-/**
- * Several infos can hold the same feature (every picker drills the same window position),
- * so the original color is remembered once per feature and restored by the last one to release it.
- */
-const highlightedVectorFeatures = new WeakMap<
-  VectorTileFeature,
-  { originalColor: Color; count: number }
->();
-
-const highlightVectorFeature = (feature: VectorTileFeature): void => {
-  const entry = highlightedVectorFeatures.get(feature);
-  if (entry !== undefined) {
-    entry.count++;
-    return;
-  }
-  const originalColor = Color.clone(feature.color);
-  highlightedVectorFeatures.set(feature, { originalColor, count: 1 });
-  feature.color = OBJECT_HIGHLIGHT_COLOR.withAlpha(originalColor.alpha);
-};
-
-const unhighlightVectorFeature = (feature: VectorTileFeature): void => {
-  const entry = highlightedVectorFeatures.get(feature);
-  if (entry === undefined) {
-    return;
-  }
-  entry.count--;
-  if (entry.count <= 0) {
-    feature.color = entry.originalColor;
-    highlightedVectorFeatures.delete(feature);
-  }
-};
-
-const sameUnit = (left: UnitKey, right: UnitKey): boolean =>
-  left.profile === right.profile && left.geolCode === right.geolCode;
-
-/**
- * Several infos can highlight the same unit (every picker drills the same window position).
- * The tileset keeps a single highlight, so it stays until the last owner releases it.
- */
-const highlightedUnits = new WeakMap<
-  Cesium3DTileset,
-  { unit: UnitKey; count: number }
->();
-
-const highlightUnit = (tileset: Cesium3DTileset, unit: UnitKey): void => {
-  const entry = highlightedUnits.get(tileset);
-  if (entry !== undefined && sameUnit(entry.unit, unit)) {
-    entry.count++;
-    return;
-  }
-  highlightedUnits.set(tileset, { unit, count: 1 });
-  setUnitHighlight(tileset, unit, OBJECT_HIGHLIGHT_COLOR.toCssHexString());
-};
-
-const unhighlightUnit = (tileset: Cesium3DTileset, unit: UnitKey): void => {
-  const entry = highlightedUnits.get(tileset);
-  if (entry === undefined || !sameUnit(entry.unit, unit)) {
-    return;
-  }
-  entry.count--;
-  if (entry.count > 0) {
-    return;
-  }
-  highlightedUnits.delete(tileset);
-  setUnitHighlight(tileset, null);
-};
-
 export abstract class LayerInfoDrillPicker<
   T extends Layer,
 > implements LayerInfoPicker {
+  private static readonly sceneHitsByPick = new WeakMap<
+    LayerPickData,
+    { viewer: Viewer; hits: unknown[] }
+  >();
+
   constructor(
     private readonly controller: BaseLayerController<T>,
     private readonly viewer: Viewer,
@@ -159,35 +98,52 @@ export abstract class LayerInfoDrillPicker<
   }
 
   async pick(pick: LayerPickData): Promise<LayerInfo[]> {
-    const feature = this.pickByDrill(pick);
-    if (feature === null) {
+    if (!this.layer.isVisible || this.layer.opacity === 0) {
       return [];
     }
-    if (
-      feature instanceof Cesium3DTileFeature ||
-      isVectorTileFeature(feature)
-    ) {
-      return this.pickFeature(pick, feature);
-    }
+    const slicer = this.viewer.dataSources.getByName('slicer')[0];
+    const seen = new Set<object>();
+    return this.pickByDrill(pick).flatMap((hit, sceneOrder) => {
+      if (hit === null || typeof hit !== 'object') {
+        return [];
+      }
+      const feature =
+        hit instanceof Cesium3DTileFeature || isVectorTileFeature(hit)
+          ? hit
+          : undefined;
+      const tileset =
+        feature?.tileset ??
+        (hit as { content?: { _tileset?: Cesium3DTileset } }).content?._tileset;
+      const entity =
+        'id' in hit && hit.id instanceof Entity && 'primitive' in hit
+          ? hit.id
+          : undefined;
+      const owner = tileset ?? entity;
+      const identity = feature ?? owner;
+      if (
+        owner === undefined ||
+        identity === undefined ||
+        (entity !== undefined && slicer?.entities.contains(entity)) ||
+        seen.has(identity) ||
+        !this.controller.ownsSceneObject(owner)
+      ) {
+        return [];
+      }
 
-    const tileset = (feature as any).content?._tileset as
-      Cesium3DTileset | undefined;
-    if (tileset !== undefined && 'metadata' in tileset) {
-      return this.pickFeatureForNewTileset(pick, tileset);
-    }
-    if (
-      typeof feature === 'object' &&
-      'primitive' in feature &&
-      'id' in feature &&
-      feature.id instanceof Entity
-    ) {
-      return this.pickEntity(feature.id, feature.primitive as object);
-    }
-    console.warn(
-      `Picked unsupported object on layer '${this.controller.layer.id}'. It will be ignored.`,
-      feature,
-    );
-    return [];
+      let infos: LayerInfo[] = [];
+      if (feature !== undefined) {
+        infos = this.pickFeature(pick, feature, sceneOrder);
+      } else if (tileset !== undefined && 'metadata' in tileset) {
+        infos = this.pickFeatureForNewTileset(pick, tileset, sceneOrder);
+      } else if (entity !== undefined && 'primitive' in hit) {
+        infos = this.pickEntity(entity, hit.primitive as object, sceneOrder);
+      }
+
+      if (infos.length > 0) {
+        seen.add(identity);
+      }
+      return infos;
+    });
   }
 
   destroy(): void {
@@ -199,6 +155,7 @@ export abstract class LayerInfoDrillPicker<
   private pickFeature(
     pick: LayerPickData,
     feature: Cesium3DTileFeature | VectorTileFeature,
+    sceneOrder: number,
   ): LayerInfo[] {
     const attributes = extractFeatureAttributes(
       feature,
@@ -208,7 +165,9 @@ export abstract class LayerInfoDrillPicker<
     return [
       new LayerInfoForFeature(this.viewer, {
         feature,
+        featureLabel: findFeatureLabel((name) => feature.getProperty(name)),
         position: pick.globePosition.cartesian,
+        sceneOrder,
         attributes,
         layerId: this.controller.layer.id,
         title: `layers:layers.${this.controller.layer.id}`,
@@ -219,6 +178,7 @@ export abstract class LayerInfoDrillPicker<
   private pickFeatureForNewTileset(
     pick: LayerPickData,
     tileset: Cesium3DTileset,
+    sceneOrder: number,
   ) {
     const attributes: LayerInfoAttribute[] = extractTilesetAttributes(
       tileset,
@@ -229,6 +189,7 @@ export abstract class LayerInfoDrillPicker<
       new LayerInfoForFeature(this.viewer, {
         feature: tileset,
         position: pick.globePosition.cartesian,
+        sceneOrder,
         attributes,
         layerId: this.controller.layer.id,
         title:
@@ -238,7 +199,11 @@ export abstract class LayerInfoDrillPicker<
     ];
   }
 
-  private pickEntity(entity: Entity, primitive: object): LayerInfo[] {
+  private pickEntity(
+    entity: Entity,
+    primitive: object,
+    sceneOrder: number,
+  ): LayerInfo[] {
     if (primitive?.['allowPicking'] === false) {
       return [];
     }
@@ -254,6 +219,12 @@ export abstract class LayerInfoDrillPicker<
     return [
       new LayerInfoForEntity(this.viewer, {
         entity,
+        sceneOrder,
+        featureLabel:
+          entity.name ||
+          findFeatureLabel((name) =>
+            entity.properties?.[name]?.getValue(JulianDate.now()),
+          ),
         attributes,
         layerId: this.layerId,
         title:
@@ -263,81 +234,86 @@ export abstract class LayerInfoDrillPicker<
     ];
   }
 
-  private pickByDrill(pick: LayerPickData): unknown | null {
-    const objects = this.viewer.scene.drillPick(
+  private pickByDrill(pick: LayerPickData): unknown[] {
+    // All visible drill pickers receive the same pick data for a click.
+    const cached = LayerInfoDrillPicker.sceneHitsByPick.get(pick);
+    if (cached?.viewer === this.viewer) {
+      return cached.hits;
+    }
+    const hits = this.viewer.scene.drillPick(
       pick.windowPosition,
       DRILL_PICK_LIMIT,
       DRILL_PICK_LENGTH,
       DRILL_PICK_LENGTH,
     );
-    if (objects.length === 0) {
-      return null;
-    }
-
-    const slicerDataSource = this.viewer.dataSources.getByName('slicer')[0];
-    if (slicerDataSource === undefined) {
-      return null;
-    }
-
-    const first = objects[0];
-    if (first.id == null || !slicerDataSource.entities.contains(first.id)) {
-      return first;
-    }
-
-    // Selects second object if first is entity related to slicing box and next is not related to slicing box.
-    const second = objects[1];
-    if (second?.id != null && !slicerDataSource.entities.contains(second.id)) {
-      return second;
-    }
-
-    return null;
+    LayerInfoDrillPicker.sceneHitsByPick.set(pick, {
+      viewer: this.viewer,
+      hits,
+    });
+    return hits;
   }
 }
+
+const findFeatureLabel = (
+  getValue: (name: string) => unknown,
+): string | undefined => {
+  for (const name of [
+    'name',
+    'Name',
+    'label',
+    'Label',
+    'EventLocationName',
+    'GeolCode',
+  ]) {
+    const value = getValue(name);
+    if (
+      typeof value === 'string' &&
+      value.trim() !== '' &&
+      value.trim() !== '-'
+    ) {
+      return value.trim();
+    }
+  }
+  return undefined;
+};
 
 class LayerInfoForFeature implements LayerInfo {
   public readonly layerId: Id<Layer>;
   public readonly title: string;
   public readonly attributes: LayerInfoAttribute[];
+  public readonly featureLabel?: string;
+  public readonly match = 'scene';
+  public readonly sceneOrder: number;
 
   private readonly feature:
     Cesium3DTileFeature | VectorTileFeature | Cesium3DTileset;
   private readonly position: Cartesian3;
-  private isVectorHighlighted = false;
-  private highlightedUnit: { tileset: Cesium3DTileset; unit: UnitKey } | null =
-    null;
+  private readonly tileset: Cesium3DTileset;
+  private clearHighlight: (() => void) | null = null;
 
   constructor(
     private readonly viewer: Viewer,
-    data: Pick<LayerInfo, 'layerId' | 'title' | 'attributes'> & {
+    data: Pick<
+      LayerInfo,
+      'layerId' | 'title' | 'attributes' | 'featureLabel'
+    > & {
       feature: Cesium3DTileFeature | VectorTileFeature | Cesium3DTileset;
-      layerId: Id<Layer>;
       position: Cartesian3;
+      sceneOrder: number;
     },
   ) {
     this.feature = data.feature;
+    this.tileset =
+      data.feature instanceof Cesium3DTileFeature ||
+      isVectorTileFeature(data.feature)
+        ? data.feature.tileset
+        : data.feature;
     this.position = data.position;
     this.layerId = data.layerId;
     this.title = data.title;
     this.attributes = data.attributes;
-
-    if (isVectorTileFeature(this.feature)) {
-      // Vector features are colored by their `Hex_color` style, so it has to be restored.
-      // All pieces of a geological unit are highlighted together, if the layer provides the unit's properties.
-      const unit = getUnitKey(this.feature.tileset, this.feature);
-      if (unit !== null) {
-        this.highlightedUnit = { tileset: this.feature.tileset, unit };
-        highlightUnit(this.feature.tileset, unit);
-      } else {
-        highlightVectorFeature(this.feature);
-        this.isVectorHighlighted = true;
-      }
-    } else if (this.feature instanceof Cesium3DTileFeature) {
-      this.feature.color = OBJECT_HIGHLIGHT_COLOR.withAlpha(
-        this.feature.color.alpha,
-      );
-    } else {
-      this.feature.customShader!.setUniform('u_isHighlighted', true);
-    }
+    this.featureLabel = data.featureLabel;
+    this.sceneOrder = data.sceneOrder;
   }
 
   zoomToObject(): void {
@@ -357,32 +333,61 @@ class LayerInfoForFeature implements LayerInfo {
     });
   }
 
-  activateHighlight() {
-    // Highlights are not supported here.
-  }
-
-  deactivateHighlight() {
-    // Highlights are not supported here.
-  }
-
-  destroy() {
-    if (isVectorTileFeature(this.feature)) {
-      if (this.highlightedUnit !== null) {
-        unhighlightUnit(
-          this.highlightedUnit.tileset,
-          this.highlightedUnit.unit,
-        );
-        this.highlightedUnit = null;
-      }
-      if (this.isVectorHighlighted) {
-        unhighlightVectorFeature(this.feature);
-        this.isVectorHighlighted = false;
-      }
-    } else if (this.feature instanceof Cesium3DTileFeature) {
-      this.feature.color = Color.WHITE;
-    } else {
-      this.feature.customShader!.setUniform('u_isHighlighted', false);
+  select(): void {
+    const { feature, tileset } = this;
+    if (this.clearHighlight !== null || tileset.isDestroyed()) {
+      return;
     }
+    if (
+      feature instanceof Cesium3DTileFeature ||
+      isVectorTileFeature(feature)
+    ) {
+      // Cesium exposes content at runtime. Its tile may unload while the panel is open.
+      const { content } = feature as typeof feature & {
+        content?: { isDestroyed?: () => boolean };
+      };
+      if (content?.isDestroyed?.()) {
+        return;
+      }
+      const unit = isVectorTileFeature(feature)
+        ? getUnitKey(tileset, feature)
+        : null;
+      if (unit !== null) {
+        // Fragments of the picked geological unit share its highlight.
+        setUnitHighlight(
+          tileset,
+          unit,
+          OBJECT_HIGHLIGHT_COLOR.toCssHexString(),
+        );
+        this.clearHighlight = () => setUnitHighlight(tileset, null);
+      } else {
+        const originalColor = Color.clone(feature.color);
+        feature.color = OBJECT_HIGHLIGHT_COLOR.withAlpha(originalColor.alpha);
+        this.clearHighlight = () => {
+          if (!content?.isDestroyed?.()) {
+            feature.color = originalColor;
+          }
+        };
+      }
+    } else {
+      const { customShader } = feature;
+      customShader?.setUniform('u_isHighlighted', true);
+      this.clearHighlight = () =>
+        customShader?.setUniform('u_isHighlighted', false);
+    }
+  }
+
+  deselect(): void {
+    const clear = this.clearHighlight;
+    this.clearHighlight = null;
+    // Layer removal destroys Cesium content before publishing deactivation.
+    if (clear !== null && !this.tileset.isDestroyed()) {
+      clear();
+    }
+  }
+
+  destroy(): void {
+    this.deselect();
   }
 }
 
@@ -390,35 +395,29 @@ class LayerInfoForEntity implements LayerInfo {
   public readonly layerId: Id<Layer>;
   public readonly title: string;
   public readonly attributes: LayerInfoAttribute[];
+  public readonly featureLabel?: string;
+  public readonly match = 'scene';
+  public readonly sceneOrder: number;
 
   private readonly entity: Entity;
-  private readonly geometry: { material: ColorMaterialProperty } | null;
-
-  private readonly originalColor: Color;
+  private clearHighlight: (() => void) | null = null;
 
   constructor(
     private readonly viewer: Viewer,
-    data: Pick<LayerInfo, 'layerId' | 'title' | 'attributes'> & {
+    data: Pick<
+      LayerInfo,
+      'layerId' | 'title' | 'attributes' | 'featureLabel'
+    > & {
       entity: Entity;
-      layerId: Id<Layer>;
+      sceneOrder: number;
     },
   ) {
     this.entity = data.entity;
     this.layerId = data.layerId;
     this.title = data.title;
     this.attributes = data.attributes;
-
-    this.geometry = this.findGeometry();
-    if (this.geometry === null) {
-      this.originalColor = Color.TRANSPARENT;
-    } else {
-      this.originalColor = Color.clone(
-        this.geometry.material.getValue(JulianDate.now()).color,
-      );
-      this.geometry.material = new ColorMaterialProperty(
-        OBJECT_HIGHLIGHT_COLOR.withAlpha(this.originalColor!.alpha),
-      );
-    }
+    this.featureLabel = data.featureLabel;
+    this.sceneOrder = data.sceneOrder;
   }
 
   private findGeometry(): { material: ColorMaterialProperty } | null {
@@ -440,19 +439,45 @@ class LayerInfoForEntity implements LayerInfo {
     this.viewer.zoomTo(this.entity, props?.zoomHeadingPitchRange).then();
   }
 
-  activateHighlight() {
-    // Highlights are not supported here.
-  }
-
-  deactivateHighlight() {
-    // Highlights are not supported here.
-  }
-
-  destroy() {
-    if (this.geometry === null) {
+  select(): void {
+    if (this.clearHighlight !== null) {
       return;
     }
-    this.geometry.material = new ColorMaterialProperty(this.originalColor);
+    const geometry = this.findGeometry();
+    if (geometry !== null) {
+      const highlightedMaterial = new HighlightColorMaterialProperty(
+        geometry.material,
+      );
+      geometry.material = highlightedMaterial;
+      this.clearHighlight = () => {
+        if (geometry.material === highlightedMaterial) {
+          geometry.material = highlightedMaterial.baseMaterial;
+        }
+      };
+      return;
+    }
+    const { billboard } = this.entity;
+    if (billboard !== undefined) {
+      const highlightedColor = new HighlightBillboardColorProperty(
+        billboard.color,
+      );
+      billboard.color = highlightedColor;
+      this.clearHighlight = () => {
+        if (billboard.color === highlightedColor) {
+          billboard.color = highlightedColor.baseColor;
+        }
+      };
+    }
+  }
+
+  deselect(): void {
+    const clear = this.clearHighlight;
+    this.clearHighlight = null;
+    clear?.();
+  }
+
+  destroy(): void {
+    this.deselect();
   }
 }
 
@@ -499,8 +524,8 @@ const extractEntityAttributes = (
   )[0];
 
   if (
-    geomDataSource.entities.contains(entity) ||
-    noEditGeomDataSource.entities.contains(entity)
+    geomDataSource?.entities.contains(entity) ||
+    noEditGeomDataSource?.entities.contains(entity)
   ) {
     // If the entity is a drawing, then we simply show its id.
     return [{ key: 'geomId', value: entity.id }];
