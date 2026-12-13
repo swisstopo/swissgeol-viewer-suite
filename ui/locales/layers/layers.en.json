@@ -655,7 +655,7 @@
       "download_03_sa3d_SAM": "Reference profiles (.shp)",
       "download_03_value_sa3d_SAM": "SAM3D Reference profiles as 3D-shapefiles: *.shp",
       "download_03_url_sa3d_SAM": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/placeholder.pdf",
-      "download_04_sa3d_SAM": "3D Surfaces (.ts)",
+      "download_04_sa3d_SAM": "3D Meshes (.ts)",
       "download_04_value_sa3d_SAM": "SAM3D Structures of the model as GoCAD-ASCII files: *.ts",
       "download_04_url_sa3d_SAM": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/placeholder.pdf",
       "description_value_sa3d_WP_profiles_01": "WP3D_Report_M1",
