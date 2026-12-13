@@ -3,6 +3,7 @@ import {
   LayerPickData,
 } from 'src/features/layer/info/pickers/layer-info-picker';
 import {
+  Cartesian2,
   Cartesian3,
   Cartographic,
   Ellipsoid,
@@ -48,8 +49,12 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
     if (!this.controller.layer.isVisible) {
       return [];
     }
+    const coords = await this.resolvePickCartographic(pick);
+    if (coords === null) {
+      return [];
+    }
     this.metadata ??= await this.fetchMetadata();
-    const data = await this.pickViaService(pick.globePosition.cartographic);
+    const data = await this.pickViaService(coords);
     if (data === null) {
       return [];
     }
@@ -72,6 +77,58 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
         attributes,
       }),
     ];
+  }
+
+  /**
+   * A draped TIFF uses the shared click position.
+   * One with its own terrain uses the topographic surface while the camera is
+   * above a visible basemap, so a translucent terrain cannot redirect the
+   * sample onto the model. With the basemap hidden that surface is gone, so
+   * the click is taken from the depth buffer, which then shows the model.
+   */
+  private async resolvePickCartographic(
+    pick: LayerPickData,
+  ): Promise<Cartographic | null> {
+    if (this.controller.layer.terrain == null || this.isCameraUnderground()) {
+      return pick.globePosition.cartographic;
+    }
+    if (!this.isGlobeShown()) {
+      const position = this.pickRenderedPosition(pick.windowPosition);
+      return position === null ? null : Cartographic.fromCartesian(position);
+    }
+    return this.pickTopographicSurface(pick);
+  }
+
+  private isGlobeShown(): boolean {
+    return this.viewer.scene?.globe?.show !== false;
+  }
+
+  private isCameraUnderground(): boolean {
+    return this.viewer.scene?.cameraUnderground === true;
+  }
+
+  private pickTopographicSurface(pick: LayerPickData): Cartographic {
+    const scene = this.viewer.scene;
+    const ray = scene?.camera?.getPickRay(pick.windowPosition);
+    const hit =
+      ray !== undefined && scene.globe?.show
+        ? scene.globe.pick(ray, scene)
+        : undefined;
+    return hit === undefined
+      ? pick.globePosition.cartographic
+      : Cartographic.fromCartesian(hit);
+  }
+
+  private pickRenderedPosition(windowPosition: Cartesian2): Cartesian3 | null {
+    try {
+      return this.viewer.scene.pickPosition(windowPosition) ?? null;
+    } catch (e) {
+      console.warn(
+        '[pick] Scene.pickPosition threw; skipping TIFF model pick.',
+        e,
+      );
+      return null;
+    }
   }
 
   private async pickViaService(coords: Cartographic): Promise<PickData | null> {
@@ -180,6 +237,12 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
     const centerCarto = Cartographic.fromCartesian(data.coordinates);
     const geodesic = new EllipsoidGeodesic();
 
+    // A hidden globe cannot clamp a ground polygon, so sit the cell on the model.
+    const modelHeight =
+      this.controller.layer.terrain != null && !this.isGlobeShown()
+        ? centerCarto.height + 1
+        : undefined;
+
     function offsetPosition(
       carto: Cartographic,
       dNorth: number,
@@ -203,7 +266,11 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
       const dLon = dEast / meterPerLon;
 
       return Ellipsoid.WGS84.cartographicToCartesian(
-        new Cartographic(carto.longitude + dLon, carto.latitude + dLat),
+        new Cartographic(
+          carto.longitude + dLon,
+          carto.latitude + dLat,
+          modelHeight,
+        ),
       );
     }
 
@@ -222,8 +289,11 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
       polygon: {
         hierarchy: new PolygonHierarchy(positions),
         material: TIFF_HIGHLIGHT_COLOR,
-        heightReference: HeightReference.CLAMP_TO_GROUND,
-        perPositionHeight: false,
+        heightReference:
+          modelHeight === undefined
+            ? HeightReference.CLAMP_TO_GROUND
+            : HeightReference.NONE,
+        perPositionHeight: modelHeight !== undefined,
       },
     });
   }

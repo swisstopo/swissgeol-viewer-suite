@@ -4,6 +4,8 @@ import {
   Cartographic,
   Color,
   EntityCollection,
+  HeightReference,
+  Math as CesiumMath,
   Resource,
   Viewer,
 } from 'cesium';
@@ -77,5 +79,107 @@ describe('TIFF Info highlights', () => {
     info.select();
     info.destroy();
     expect(entities.values).toEqual([]);
+  });
+
+  it('samples the topographic surface when the depth buffer hits the bedrock', async () => {
+    vi.stubGlobal('location', { host: 'localhost' });
+    const fetchJson = vi
+      .spyOn(Resource, 'fetchJson')
+      .mockResolvedValueOnce({
+        crs: 'http://www.opengis.net/def/crs/EPSG/0/4326',
+        bounds: [6, 45, 10, 48],
+        width: 40,
+        height: 30,
+      })
+      .mockResolvedValueOnce({ values: [12] });
+    const terrainPosition = Cartesian3.fromDegrees(7.5, 46.5, 800);
+    const bedrockPosition = Cartesian3.fromDegrees(8.2, 46.7, -400);
+    const viewer = {
+      entities: new EntityCollection(),
+      isDestroyed: () => false,
+      scene: {
+        camera: { getPickRay: () => ({}) },
+        cameraUnderground: false,
+        globe: { show: true, pick: () => terrainPosition },
+      },
+    } as unknown as Viewer;
+    const controller = {
+      layer: {
+        id: makeId<TiffLayer>('raster'),
+        isVisible: true,
+        bands: [{ index: 1, name: 'sample' }],
+        bandIndex: 0,
+        cellSize: 10,
+        terrain: { type: 'CesiumIon', assetId: 1 },
+      },
+    } as unknown as TiffLayerController;
+    await new LayerInfoPickerForTiff(controller, viewer).pick({
+      windowPosition: new Cartesian2(12, 24),
+      globePosition: {
+        cartesian: bedrockPosition,
+        cartographic: Cartographic.fromCartesian(bedrockPosition),
+      },
+      distance: 100,
+    });
+
+    const terrain = Cartographic.fromCartesian(terrainPosition);
+    expect(String(fetchJson.mock.calls[1][0].url)).toContain(
+      `${CesiumMath.toDegrees(terrain.longitude)},${CesiumMath.toDegrees(terrain.latitude)}`,
+    );
+  });
+
+  it('samples the rendered model when the basemap globe is hidden', async () => {
+    vi.stubGlobal('location', { host: 'localhost' });
+    const fetchJson = vi
+      .spyOn(Resource, 'fetchJson')
+      .mockResolvedValueOnce({
+        crs: 'http://www.opengis.net/def/crs/EPSG/0/4326',
+        bounds: [6, 45, 10, 48],
+        width: 40,
+        height: 30,
+      })
+      .mockResolvedValueOnce({ values: [12] });
+    const modelPosition = Cartesian3.fromDegrees(8.2, 46.7, -400);
+    const entities = new EntityCollection();
+    const viewer = {
+      entities,
+      isDestroyed: () => false,
+      scene: {
+        cameraUnderground: false,
+        globe: { show: false },
+        pickPosition: () => modelPosition,
+      },
+    } as unknown as Viewer;
+    const controller = {
+      layer: {
+        id: makeId<TiffLayer>('raster'),
+        isVisible: true,
+        bands: [{ index: 1, name: 'sample' }],
+        bandIndex: 0,
+        cellSize: 10,
+        terrain: { type: 'CesiumIon', assetId: 1 },
+      },
+    } as unknown as TiffLayerController;
+    const [info] = await new LayerInfoPickerForTiff(controller, viewer).pick({
+      windowPosition: new Cartesian2(12, 24),
+      globePosition: {
+        cartesian: Cartesian3.fromDegrees(8, 47),
+        cartographic: Cartographic.fromDegrees(8, 47),
+      },
+      distance: 100,
+    });
+
+    const model = Cartographic.fromCartesian(modelPosition);
+    expect(String(fetchJson.mock.calls[1][0].url)).toContain(
+      `${CesiumMath.toDegrees(model.longitude)},${CesiumMath.toDegrees(model.latitude)}`,
+    );
+    info.select();
+    expect(entities.values[0].polygon!.perPositionHeight!.getValue()).toBe(
+      true,
+    );
+    expect(entities.values[0].polygon!.heightReference!.getValue()).toBe(
+      HeightReference.NONE,
+    );
+    info.destroy();
   });
 });
