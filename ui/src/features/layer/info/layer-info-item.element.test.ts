@@ -79,13 +79,16 @@ const mount = async (info: LayerInfo) => {
 };
 
 describe('LayerInfoItem hidden properties dropdown', () => {
-  it('hides the dropdown by default even when hidden attributes exist and formats numbers without grouping', async () => {
+  it('hides the dropdown by default even when hidden attributes exist and formats numbers with grouping except for id/version-like keys', async () => {
     const { root } = await mount(
       makeInfo(
         [
           { key: 'Name', value: 'Well 1' },
-          { key: 'id', value: 82667 },
-          { key: 'version', value: 2026 },
+          { key: 'layers:properties.top_omm.id', value: 82667 },
+          { key: 'ID', value: 12345 },
+          { key: 'layers:properties.version', value: 2026 },
+          { key: 'expressId', value: 98765 },
+          { key: 'layers:properties.depth', value: 2500 },
         ],
         [{ key: 'expressId', value: 42 }],
       ),
@@ -93,12 +96,17 @@ describe('LayerInfoItem hidden properties dropdown', () => {
 
     expect(root.querySelector('.hidden-attributes')).toBeNull();
     expect(root.querySelector('.hidden-attributes-toggle')).toBeNull();
-    expect(root.querySelector('.attribute-values')?.textContent).toContain(
+    const values = [...root.querySelectorAll('.attribute-values > li')].map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(values).toEqual([
+      'Well 1',
       '82667',
-    );
-    expect(root.querySelector('.attribute-values')?.textContent).toContain(
+      '12345',
       '2026',
-    );
+      '98765',
+      new Intl.NumberFormat('de-CH').format(2500),
+    ]);
   });
 
   it('does not show the dropdown with ?showHiddenProperties when there are no hidden attributes', async () => {
