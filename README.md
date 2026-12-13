@@ -88,6 +88,7 @@ A few URL parameters will modify the behavior of the viewer:
 - `inspector_wireframe` enable the wireframe mode
 - `cesiumToolbar` display configuration panel for fog, ambient, background color and terrain underground color
 - `lexicSingleTile` Set to `true` to use a single untiled image instead of tiled WMS requests for the filter overlay (fewer requests, but lower quality at high zoom). Default: false
+- `showHiddenProperties` show a collapsed "Hidden properties" dropdown in the object info panel for attributes filtered out by `order_of_properties` (for debugging/review)
 
 Example: `https://viewer.swissgeol.ch/?lexicSingleTile=true`
 

@@ -66,6 +66,16 @@ independent of their layer type.
   // @default null
   custom_properties: {},
 
+  // The properties to display in the object info when picking this layer, in the given order.
+  // When omitted or empty, all properties are displayed in default order.
+  // When non-empty, only the listed properties are displayed in the given order
+  // (remaining properties can be inspected via the `?showHiddenProperties` debug URL parameter).
+  // Can also be a string referencing a shared top-level `order_of_properties` entry.
+  //
+  // @type string[] | string
+  // @default []
+  order_of_properties: [],
+
   // A JSON object defining who has access to this layer.
   // If left out, the layer is publicly available.
   //
