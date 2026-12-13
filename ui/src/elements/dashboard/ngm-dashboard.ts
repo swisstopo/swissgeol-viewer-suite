@@ -300,6 +300,7 @@ export class NgmDashboard extends CoreElement {
         downloadUrl: null,
         infoBox: null,
         customProperties: {},
+        orderOfProperties: [],
         isLocal: true,
       } satisfies KmlLayer);
       layerIds.push(id);

@@ -10,12 +10,6 @@ export interface Tiles3dLayer extends BaseLayer {
   source: LayerSource;
 
   /**
-   * The order in which the layer's properties are sorted when displayed.
-   * Keys that are left out will be sorted below any sorted ones, in default order.
-   */
-  orderOfProperties: string[];
-
-  /**
    * Whether the layer is partially transparent.
    * For partially transparent tiles, fragments that are fully white are discarded.
    */

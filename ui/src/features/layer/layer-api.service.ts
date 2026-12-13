@@ -149,6 +149,7 @@ export class LayerApiService extends BaseService {
       geocatId: config.takeNullable('geocatId'),
       downloadUrl: config.takeNullable('downloadUrl'),
       customProperties: config.takeNullable('customProperties') ?? {},
+      orderOfProperties: config.takeNullable('orderOfProperties') ?? [],
       infoBox,
     };
 
@@ -251,7 +252,6 @@ export class LayerApiService extends BaseService {
   private readonly mapConfigToTiles3dLayer = (
     config: DynamicObject,
   ): Specific<Tiles3dLayer> => ({
-    orderOfProperties: config.takeNullable('orderOfProperties') ?? [],
     source: config.takeObject('source').apply(this.mapConfigToSource),
     isPartiallyTransparent: false,
     sliceSelection: null,
@@ -358,7 +358,6 @@ export class LayerApiService extends BaseService {
       config.takeNullableObject('terrain')?.apply(this.mapConfigToSource) ??
       null,
     shouldClampToGround: config.takeNullable('shouldClampToGround') ?? true,
-    orderOfProperties: config.takeNullable('orderOfProperties') ?? [],
     layerStyle: config.takeNullable('styles') ?? null,
   });
 

@@ -228,6 +228,7 @@ export class TiffLayerController extends BaseLayerController<TiffLayer> {
       downloadUrl: null,
       infoBox: null,
       customProperties: {},
+      orderOfProperties: [],
 
       // Standalone bands inherit the opacity and visibility of the tiff.
       // Non-standalone bands have these at static values, as they are set on the terrain.

@@ -89,6 +89,7 @@ export const BACKGROUND_LAYER: BackgroundLayer = {
   activeVariantId: DEFAULT_BACKGROUND_VARIANT.id,
   variants: makeModelMapping(LAYERS),
   customProperties: {},
+  orderOfProperties: [],
 };
 
 export const isBackgroundLayer = (value: unknown): value is BackgroundLayer =>

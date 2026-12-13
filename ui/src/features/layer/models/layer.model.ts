@@ -95,6 +95,12 @@ export interface BaseLayer extends Model {
   customProperties: Record<string, string>;
 
   /**
+   * The properties to display when picking this layer, in the given order.
+   * When empty, all properties are displayed in default order.
+   */
+  orderOfProperties: string[];
+
+  /**
    * Whether the layer is local-only, i.e. relies on the current browser or client.
    * If this is `true`, it indicates that the layer should not be shared via permalinks and the likes.
    */

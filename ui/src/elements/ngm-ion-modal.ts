@@ -182,6 +182,7 @@ export class NgmIonModal extends CoreElement {
           downloadUrl: null,
           infoBox: null,
           customProperties: {},
+          orderOfProperties: [],
         } satisfies KmlLayer;
         break;
       case '3DTILES':

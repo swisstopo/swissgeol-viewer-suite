@@ -31,6 +31,7 @@ export class CatalogUpload extends CoreElement {
       downloadUrl: null,
       infoBox: null,
       customProperties: {},
+      orderOfProperties: [],
       isLocal: true,
     } satisfies KmlLayer);
   }
