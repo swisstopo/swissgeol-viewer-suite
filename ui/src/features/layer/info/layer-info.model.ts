@@ -39,6 +39,11 @@ export interface LayerInfo {
   attributes: LayerInfoAttribute[];
 
   /**
+   * Attributes that were excluded by the layer's `orderOfProperties` filter.
+   */
+  hiddenAttributes?: LayerInfoAttribute[];
+
+  /**
    * Refreshes attributes for a new language.
    * Implementations that fetch server-localized data should override this.
    */

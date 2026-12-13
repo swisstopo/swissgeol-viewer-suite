@@ -2,6 +2,7 @@ import {
   LayerInfoPicker,
   LayerPickData,
 } from 'src/features/layer/info/pickers/layer-info-picker';
+import { partitionPropertyNames } from 'src/features/layer/info/pickers/order-of-properties';
 import {
   Cartesian3,
   Cartographic,
@@ -54,7 +55,14 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
       return [];
     }
     const { layer } = this.controller;
-    const attributes = this.controller.layer.bands.map((band) => {
+    const bandByName = new Map(layer.bands.map((band) => [band.name, band]));
+    const { visible, hidden } = partitionPropertyNames(
+      layer.bands.map((band) => band.name),
+      layer.orderOfProperties,
+      { sortFallback: false },
+    );
+    const mapBand = (bandName: string): LayerInfoAttribute => {
+      const band = bandByName.get(bandName)!;
       return {
         key: getTranslationKeyForLayerAttributeName(layer, band.name),
         get value(): string | number {
@@ -63,13 +71,16 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
           );
         },
       };
-    });
+    };
+    const attributes = visible.map(mapBand);
+    const hiddenAttributes = hidden.map(mapBand);
     return [
       new LayerInfoForTiff(this.viewer, {
         entity: this.createHighlight(data),
         layerId: this.layerId,
         title: `layers:layers.${this.controller.layer.id}`,
         attributes,
+        hiddenAttributes,
       }),
     ];
   }
@@ -235,6 +246,7 @@ class LayerInfoForTiff implements LayerInfo {
   public readonly layerId: Id<TiffLayer>;
   public readonly title: string;
   public readonly attributes: LayerInfoAttribute[];
+  public readonly hiddenAttributes: LayerInfoAttribute[];
   public readonly match = 'direct';
 
   private isSelected = false;
@@ -242,7 +254,10 @@ class LayerInfoForTiff implements LayerInfo {
 
   constructor(
     private readonly viewer: Viewer,
-    data: Pick<LayerInfo, 'layerId' | 'title' | 'attributes'> & {
+    data: Pick<
+      LayerInfo,
+      'layerId' | 'title' | 'attributes' | 'hiddenAttributes'
+    > & {
       entity: Entity;
       layerId: Id<TiffLayer>;
     },
@@ -251,6 +266,7 @@ class LayerInfoForTiff implements LayerInfo {
     this.layerId = data.layerId;
     this.title = data.title;
     this.attributes = data.attributes;
+    this.hiddenAttributes = data.hiddenAttributes ?? [];
   }
 
   zoomToObject(): void {

@@ -90,8 +90,14 @@ beforeEach(() => {
   vi.resetAllMocks();
   service.shouldUseGeoAdminIdentify.mockReturnValue(true);
   service.fetchHtmlPopup.mockResolvedValue('');
-  service.extractPopupAttributes.mockReturnValue([]);
-  service.mapFeaturePropertiesToAttributes.mockReturnValue([]);
+  service.extractPopupAttributes.mockReturnValue({
+    attributes: [],
+    hiddenAttributes: [],
+  });
+  service.mapFeaturePropertiesToAttributes.mockReturnValue({
+    attributes: [],
+    hiddenAttributes: [],
+  });
 });
 
 describe('WMTS info features', () => {

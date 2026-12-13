@@ -10,6 +10,7 @@ import {
   WMTS_CAPABILITIES_BY_SERVICE,
 } from 'src/constants';
 import { isLexicTermUrl } from 'src/features/lexic/lexic-url';
+import { partitionPropertyNames } from 'src/features/layer/info/pickers/order-of-properties';
 
 const DEFAULT_GEO_ADMIN_API_URL = 'https://api3.geo.admin.ch';
 const FEATURE_INFO_WIDTH = 101;
@@ -55,7 +56,13 @@ interface ServiceFeatureInfoResponse {
 type WmtsLayerForInfo = Pick<
   WmtsLayer,
   'id' | 'type' | 'serviceUrl' | 'source' | 'service'
->;
+> &
+  Partial<Pick<WmtsLayer, 'orderOfProperties'>>;
+
+export interface PartitionedAttributes {
+  attributes: LayerInfoAttribute[];
+  hiddenAttributes: LayerInfoAttribute[];
+}
 
 /**
  * Facade used by the WMTS picker.
@@ -100,11 +107,11 @@ export class LayerInfoPickerForWmtsService {
 
   mapFeaturePropertiesToAttributes(
     properties: Record<string, unknown> | null | undefined,
-  ): LayerInfoAttribute[] {
+  ): PartitionedAttributes {
     return this.externalClient.mapFeaturePropertiesToAttributes(properties);
   }
 
-  extractPopupAttributes(html: string): LayerInfoAttribute[] {
+  extractPopupAttributes(html: string): PartitionedAttributes {
     return this.geoAdminClient.extractPopupAttributes(html);
   }
 }
@@ -191,14 +198,14 @@ class GeoAdminWmtsInfoClient {
     return '';
   }
 
-  extractPopupAttributes(html: string): LayerInfoAttribute[] {
+  extractPopupAttributes(html: string): PartitionedAttributes {
     // htmlPopup returns an HTML table; we flatten it to key/value pairs for the info box.
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
     const rows = [...doc.querySelectorAll('.htmlpopup-content table tr')];
 
     let savedTitle: string | null = null;
-    return rows.reduce((attributes, row) => {
+    const allAttributes = rows.reduce((attributes, row) => {
       const [key, val, addition] = row.querySelectorAll('td');
       const keyValue = key.textContent?.trim();
 
@@ -227,6 +234,39 @@ class GeoAdminWmtsInfoClient {
       });
       return attributes;
     }, [] as LayerInfoAttribute[]);
+
+    const orderOfProperties = this.layer.orderOfProperties ?? [];
+    if (orderOfProperties.length === 0) {
+      return { attributes: allAttributes, hiddenAttributes: [] };
+    }
+
+    const byKey = new Map<string, LayerInfoAttribute[]>();
+    for (const attribute of allAttributes) {
+      const key = typeof attribute.key === 'string' ? attribute.key : '';
+      const group = byKey.get(key) ?? [];
+      group.push(attribute);
+      byKey.set(key, group);
+    }
+
+    const seen = new Set<string>();
+    const attributes: LayerInfoAttribute[] = [];
+    for (const key of orderOfProperties) {
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      const matches = byKey.get(key);
+      if (matches !== undefined) {
+        attributes.push(...matches);
+      }
+    }
+
+    const hiddenAttributes = allAttributes.filter((attribute) => {
+      const key = typeof attribute.key === 'string' ? attribute.key : '';
+      return !seen.has(key);
+    });
+
+    return { attributes, hiddenAttributes };
   }
 
   private buildRestApiBaseUrls(): string[] {
@@ -368,16 +408,26 @@ class ExternalWmtsInfoClient {
 
   mapFeaturePropertiesToAttributes(
     properties: Record<string, unknown> | null | undefined,
-  ): LayerInfoAttribute[] {
+  ): PartitionedAttributes {
     // External payload keys/values are normalized for readability in the info box.
     if (properties == null) {
-      return [];
+      return { attributes: [], hiddenAttributes: [] };
     }
 
-    return Object.entries(properties).map(([key, rawValue]) => ({
+    const { visible, hidden } = partitionPropertyNames(
+      Object.keys(properties),
+      this.layer.orderOfProperties,
+      { sortFallback: false },
+    );
+    const mapKey = (key: string): LayerInfoAttribute => ({
       key: getTranslationKeyForLayerAttributeName(this.layer, key),
-      value: this.normalizeAttributeValue(rawValue),
-    }));
+      value: this.normalizeAttributeValue(properties[key]),
+    });
+
+    return {
+      attributes: visible.map(mapKey),
+      hiddenAttributes: hidden.map(mapKey),
+    };
   }
 
   private buildServiceFeatureInfoUrl(
