@@ -144,6 +144,14 @@ export function getZoomDebugParam(): boolean {
   return getURLSearchParams().has('zoomDebug');
 }
 
+export function getShowHiddenPropertiesParam(): boolean {
+  const params = getURLSearchParams();
+  return (
+    params.has('showHiddenProperties') &&
+    params.get('showHiddenProperties') !== 'false'
+  );
+}
+
 export function syncStoredView(
   stored: string,
   skipParams: string[] = [

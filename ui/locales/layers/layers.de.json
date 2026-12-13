@@ -488,7 +488,8 @@
     "nearby_tab": "In der Nähe",
     "feature": "Objekt {{index}}",
     "feature_numbered": "{{label}} ({{index}})",
-    "distance": "{{distance}} m"
+    "distance": "{{distance}} m",
+    "hidden_properties": "Ausgeblendete Attribute ({{count}})"
   },
   "info_box": {
     "labels": {

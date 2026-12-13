@@ -2,7 +2,8 @@ import babel from '@rolldown/plugin-babel';
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
 
-const panelElements = /[/\\](?:core-element|layer-info-list)\.element\.ts$/;
+const panelElements =
+  /[/\\](?:core-element|layer-info-list|layer-info-item)\.element\.ts$/;
 
 export default defineConfig({
   oxc: { exclude: panelElements },
