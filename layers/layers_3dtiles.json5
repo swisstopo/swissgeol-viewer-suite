@@ -32,6 +32,18 @@
       'cHSGBHStratigraphyFromDepth',
       'cHSGBHStratigraphyToDepth',
     ],
+    boreholes_deepwells_lithostrati: [
+      'name_1',
+      'cHSGBHStratigraphyLithostratigraphy',
+      'cHSGBHStratigraphyFromDepth',
+      'cHSGBHStratigraphyToDepth',
+    ],
+    boreholes_deepwells_chronostrati: [
+      'name_1',
+      'cHSGBHStratigraphyChronostratigraphy',
+      'cHSGBHStratigraphyFromDepth',
+      'cHSGBHStratigraphyToDepth',
+    ],
     boreholes_deepwells_sections: [
       'name_1',
       'cHSGBHSectionDrillingMethod',
@@ -64,20 +76,52 @@
       'cHSGBHInstrumentationFromDepth',
       'cHSGBHInstrumentationToDepth',
     ],
+    boreholes_deepwells_fieldmeasure: [
+      'name_1',
+      'cHSGBHObservationFromDepth',
+      'cHSGBHObservationToDepth',
+      'cHSGBHObservationStartTime',
+      'cHSGBHObservationEndTime',
+      'cHSGBHObservationReliability',
+      'cHSGBHObservationIsOpenBorehole',
+      'cHSGBHObservationCasingName',
+      'cHSGBHObservationtemperatureC',
+      'cHSGBHObservationpHvalue',
+      'cHSGBHObservationelectricalconductivityref25CScm',
+      'cHSGBHObservationdissolvedoxygenmgL',
+      'cHSGBHObservationredoxpotentialmV',
+      'cHSGBHObservationComment',
+    ],
+    boreholes_deepwells_groundwater: [
+      'name_1',
+      'cHSGBHObservationKind',
+      'cHSGBHObservationLevelM',
+      'cHSGBHObservationLevelMasl',
+      'cHSGBHObservationStartTime',
+      'cHSGBHObservationEndTime',
+      'cHSGBHObservationReliability',
+      'cHSGBHObservationIsOpenBorehole',
+      'cHSGBHObservationComment',
+    ],
     boreholes_deepwells_waterin: [
       'name_1',
       'cHSGBHObservationFromDepth',
       'cHSGBHObservationToDepth',
+      'cHSGBHObservationQuantity',
+      'cHSGBHObservationConditions',
+      'cHSGBHObservationStartTime',
+      'cHSGBHObservationEndTime',
+      'cHSGBHObservationReliability',
+      'cHSGBHObservationIsOpenBorehole',
+      'cHSGBHObservationComment',
     ],
     geomol_consolidated_rocks: [
-      'Name',
-      'Horizon',
-      'HARMOS-ORIGINAL',
-      'Download Move',
-      'Download GoCad',
-      'Download DXF',
-      'Download ASCII',
-      'Download All data',
+      'horizon_modelled',
+      'chrono',
+      'kind',
+      'source',
+      'version',
+      'id',
     ],
     geoquat_cs: [
       'CS-AAT-Cross-section',
@@ -171,7 +215,7 @@
         type: 'CesiumIon',
         asset_id: 6010743,
       },
-      order_of_properties: 'boreholes_deepwells_lithologies', // << TODO: Change to lithostratigraphy order of properties
+      order_of_properties: 'boreholes_deepwells_lithostrati',
     },
     // Deep Wells - CHRONOSTRATIGRAPHY
     {
@@ -181,7 +225,7 @@
         type: 'CesiumIon',
         asset_id: 6010744,
       },
-      order_of_properties: 'boreholes_deepwells_lithologies', // << TODO: Change to chronostratigraphy order of properties
+      order_of_properties: 'boreholes_deepwells_chronostrati',
     },
     // Deep Wells - SECTIONS
     {
@@ -231,7 +275,7 @@
         type: 'CesiumIon',
         asset_id: 6010749,
       },
-      order_of_properties: 'boreholes_deepwells_waterin', // << TODO: Change
+      order_of_properties: 'boreholes_deepwells_fieldmeasure',
     },
     // Deep Wells - GROUNDWATER LEVEL
     {
@@ -241,7 +285,7 @@
         type: 'CesiumIon',
         asset_id: 6010750,
       },
-      order_of_properties: 'boreholes_deepwells_waterin', // << TODO: Change
+      order_of_properties: 'boreholes_deepwells_groundwater',
     },
     // Deep Wells - WATER-INGRESS
     {
