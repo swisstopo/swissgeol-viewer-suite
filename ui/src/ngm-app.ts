@@ -478,7 +478,10 @@ export class NgmApp extends LitElementI18n {
 
   render() {
     return html`
-      <layout-env-ribbon></layout-env-ribbon>
+      ${when(
+        this.clientConfig.env !== AppEnv.Prod,
+        () => html`<layout-env-ribbon></layout-env-ribbon>`,
+      )}
       <header>
         <div class="left">
           <a id="ngm-home-link" href="">

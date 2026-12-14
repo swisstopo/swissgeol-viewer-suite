@@ -11,12 +11,7 @@ export class LayoutEnvRibbon extends CoreElement {
   @consume({ context: clientConfigContext })
   accessor clientConfig!: ClientConfig;
 
-  private get text(): string {
-    const { env } = this.clientConfig;
-    return env === 'prod' ? 'beta' : env;
-  }
-
-  readonly render = () => this.text;
+  readonly render = () => this.clientConfig.env;
 
   static readonly styles = css`
     :host {

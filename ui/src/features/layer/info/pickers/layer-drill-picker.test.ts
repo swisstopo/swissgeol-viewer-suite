@@ -251,6 +251,47 @@ describe('layer scene picking', () => {
     ]);
   });
 
+  it('resolves scalar metadata from an ancestor tile when tileset.metadata is absent', async () => {
+    const properties: Record<string, unknown> = {
+      Color: { x: 0.75, y: 0.75, z: 0.54, w: 1 },
+      chrono: 'Kaenozoikum',
+      geometry_name: '03-TOMM',
+      horizon_modelled: 'Top OMM',
+      id: 82667n,
+      kind: 'Festgestein',
+      model_feature: '',
+      oname: '03-TOMM',
+      source: 'GeoMol',
+      version: 2026,
+    };
+    const tileset = { isDestroyed: () => false } as unknown as Cesium3DTileset;
+    const ancestorTile = {
+      metadata: {
+        getPropertyIds: () => Object.keys(properties),
+        getProperty: (id: string) => properties[id],
+      },
+    };
+    const leafTile = { parent: { parent: ancestorTile } };
+    const { viewer } = makeViewer([
+      { content: { _tileset: tileset, tile: leafTile } },
+    ]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>('top_omm', LayerType.Tiles3d, [tileset]),
+      viewer,
+    );
+
+    const [info] = await picker.pick(data());
+    expect(info.attributes.map((a) => a.value)).toEqual([
+      'Kaenozoikum',
+      '03-TOMM',
+      'Top OMM',
+      82667,
+      'Festgestein',
+      'GeoMol',
+      2026,
+    ]);
+  });
+
   it('recognizes any owned tileset, including a non-first seismic axis', async () => {
     const firstAxis = {} as Cesium3DTileset;
     const secondAxis = { isDestroyed: () => false } as Cesium3DTileset;
@@ -573,7 +614,7 @@ describe('layer scene picking', () => {
     ]);
   });
 
-  it('resolves scalar metadata from an ancestor tile when tileset.metadata is absent', async () => {
+  it('filters scalar metadata from an ancestor tile by orderOfProperties', async () => {
     const properties: Record<string, unknown> = {
       Color: { x: 0.75, y: 0.75, z: 0.54, w: 1 },
       chrono: 'Kaenozoikum',

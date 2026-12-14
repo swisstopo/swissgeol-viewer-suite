@@ -303,7 +303,7 @@
       id: 'boreholes_deepwells_hydrotest',
       source: {
         type: 'CesiumIon',
-        asset_id: 6010752,
+        asset_id: 6255393,
       },
       order_of_properties: 'boreholes_deepwells_waterin', // << TODO: Change to hydrotest order of properties
     },
@@ -1277,7 +1277,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10486, // <-- Change to new ID
+          id: 16746,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1341,7 +1341,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10487, // <-- Change to new ID
+          id: 16747,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1405,7 +1405,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10485, // <-- Change to new ID
+          id: 16748,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1469,7 +1469,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10489, // <-- Change to new ID
+          id: 16749,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1533,7 +1533,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10488, // <-- Change to new ID
+          id: 16750,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1597,7 +1597,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10500,
+          id: 16751,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1661,7 +1661,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10490,
+          id: 16752,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1725,7 +1725,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10491,
+          id: 16753,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1789,7 +1789,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10492,
+          id: 16754,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1853,7 +1853,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10497,
+          id: 16755,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1917,7 +1917,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10498,
+          id: 16756,
         },
         display_source: {
           type: 'CesiumIon',
@@ -1981,7 +1981,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10496,
+          id: 16757,
         },
         display_source: {
           type: 'CesiumIon',
@@ -2045,7 +2045,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10493,
+          id: 16758,
         },
         display_source: {
           type: 'CesiumIon',
@@ -2109,7 +2109,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10494,
+          id: 16759,
         },
         display_source: {
           type: 'CesiumIon',
@@ -2165,7 +2165,7 @@
         ],
       },
     },
-    //BPC
+    //BPC vermutet
     {
       type: 'Tiles3d',
       id: 'base_pc_vermutet',
@@ -2173,7 +2173,7 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10495,
+          id: 16760,
         },
         display_source: {
           type: 'CesiumIon',
