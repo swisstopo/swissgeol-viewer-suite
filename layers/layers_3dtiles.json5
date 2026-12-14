@@ -259,7 +259,7 @@
       id: 'boreholes_deepwells_hydrotest',
       source: {
         type: 'CesiumIon',
-        asset_id: 6010752,
+        asset_id: 6255393,
       },
       order_of_properties: 'boreholes_deepwells_waterin', // << TODO: Change to hydrotest order of properties
     },
