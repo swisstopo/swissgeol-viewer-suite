@@ -6,7 +6,7 @@
       type: 'Wmts',
       id: 'ch.swisstopo.geologie-swissgeocover2d_bedrock',
       max_level: 18,
-      opacity: 0.87,
+      opacity: 0.8,
       info_box: { source: 'api3.geo.admin.ch' },
       ogc_source: {
         type: 'stac',
@@ -18,7 +18,7 @@
       type: 'Wmts',
       id: 'ch.swisstopo.geologie-swissgeocover2d_unconsolidated',
       max_level: 18,
-      opacity: 0.76,
+      opacity: 0.8,
       info_box: { source: 'api3.geo.admin.ch' },
       ogc_source: {
         type: 'stac',
@@ -30,7 +30,7 @@
       type: 'Wmts',
       id: 'ch.swisstopo.geologie-swissgeocover2d_surfaces',
       max_level: 18,
-      opacity: 1,
+      opacity: 0.8,
       info_box: { source: 'api3.geo.admin.ch' },
       ogc_source: {
         type: 'stac',
