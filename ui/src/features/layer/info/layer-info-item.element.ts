@@ -25,6 +25,26 @@ const numberFormat = new Intl.NumberFormat('de-CH', {
   maximumFractionDigits: 20,
 });
 
+const ungroupedNumberFormat = new Intl.NumberFormat('de-CH', {
+  maximumFractionDigits: 20,
+  useGrouping: false,
+});
+
+const UNGROUPED_NUMBER_KEY_PATTERN =
+  /(?:^|[_-])(?:id|oid|fid|gid|uid|uuid|objectid|version|year|jahr|ann[eé]e|anno|nr|no|code|plz|zip)_?$/i;
+const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Code|Year|Version)$/;
+
+const shouldDisableNumberGrouping = (key: string | TranslationKey): boolean => {
+  const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
+  const withoutNs = raw.includes(':') ? raw.slice(raw.indexOf(':') + 1) : raw;
+  const lastDot = withoutNs.lastIndexOf('.');
+  const name = lastDot === -1 ? withoutNs : withoutNs.slice(lastDot + 1);
+  return (
+    UNGROUPED_NUMBER_KEY_PATTERN.test(name) ||
+    CAMEL_CASE_UNGROUPED_KEY_PATTERN.test(name)
+  );
+};
+
 @customElement('ngm-layer-info-item')
 export class LayerInfoItem extends CoreElement {
   @property({ type: Object })
@@ -86,9 +106,14 @@ export class LayerInfoItem extends CoreElement {
     this.style.setProperty('--divider-offset', `${offset}px`);
   };
 
-  private formatValue(value: LayerInfoValue): string | TemplateResult {
+  private formatValue(
+    value: LayerInfoValue,
+    key: string | TranslationKey,
+  ): string | TemplateResult {
     if (typeof value === 'number') {
-      return numberFormat.format(value);
+      return shouldDisableNumberGrouping(key)
+        ? ungroupedNumberFormat.format(value)
+        : numberFormat.format(value);
     }
     if (typeof value === 'string' || Array.isArray(value)) {
       return translate(value);
@@ -182,7 +207,7 @@ export class LayerInfoItem extends CoreElement {
                     </li>
                   `;
                 }
-                const formatted = this.formatValue(value);
+                const formatted = this.formatValue(value, it.key);
                 return html` <li title="${formatted}">${formatted}</li>`;
               },
             )}

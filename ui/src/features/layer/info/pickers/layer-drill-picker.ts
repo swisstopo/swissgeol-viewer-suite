@@ -39,6 +39,7 @@ import {
 import { Id } from 'src/models/id.model';
 
 const PROPERTIES_TO_EXCLUDE = new Set([
+  'Color',
   'color_blue',
   'color_green',
   'color_red',
@@ -76,6 +77,42 @@ const isVectorTileFeature = (feature: unknown): feature is VectorTileFeature =>
   typeof (feature as VectorTileFeature & Record<string, unknown>)
     .addPrimitiveByCollection === 'function';
 
+interface TilesetMetadataLike {
+  getPropertyIds(): string[];
+  getProperty(id: string): unknown;
+}
+
+interface TileLike {
+  metadata?: TilesetMetadataLike;
+  parent?: TileLike;
+}
+
+interface TileContentLike {
+  _tileset?: Cesium3DTileset;
+  tileset?: Cesium3DTileset;
+  _tile?: TileLike;
+  tile?: TileLike;
+  metadata?: TilesetMetadataLike;
+}
+
+const findTilesetMetadata = (
+  content: TileContentLike | undefined,
+  tileset: Cesium3DTileset,
+): TilesetMetadataLike | undefined => {
+  if (content?.metadata != null) {
+    return content.metadata;
+  }
+  let tile = content?.tile ?? content?._tile;
+  while (tile != null) {
+    if (tile.metadata != null) {
+      return tile.metadata;
+    }
+    tile = tile.parent;
+  }
+  return (tileset as Cesium3DTileset & { metadata?: TilesetMetadataLike })
+    .metadata;
+};
+
 export abstract class LayerInfoDrillPicker<
   T extends Layer,
 > implements LayerInfoPicker {
@@ -111,9 +148,8 @@ export abstract class LayerInfoDrillPicker<
         hit instanceof Cesium3DTileFeature || isVectorTileFeature(hit)
           ? hit
           : undefined;
-      const tileset =
-        feature?.tileset ??
-        (hit as { content?: { _tileset?: Cesium3DTileset } }).content?._tileset;
+      const content = (hit as { content?: TileContentLike }).content;
+      const tileset = feature?.tileset ?? content?.tileset ?? content?._tileset;
       const entity =
         'id' in hit && hit.id instanceof Entity && 'primitive' in hit
           ? hit.id
@@ -133,8 +169,16 @@ export abstract class LayerInfoDrillPicker<
       let infos: LayerInfo[] = [];
       if (feature !== undefined) {
         infos = this.pickFeature(pick, feature, sceneOrder);
-      } else if (tileset !== undefined && 'metadata' in tileset) {
-        infos = this.pickFeatureForNewTileset(pick, tileset, sceneOrder);
+      } else if (tileset !== undefined) {
+        const metadata = findTilesetMetadata(content, tileset);
+        if (metadata !== undefined || 'metadata' in tileset) {
+          infos = this.pickFeatureForNewTileset(
+            pick,
+            tileset,
+            metadata,
+            sceneOrder,
+          );
+        }
       } else if (entity !== undefined && 'primitive' in hit) {
         infos = this.pickEntity(entity, hit.primitive as object, sceneOrder);
       }
@@ -178,10 +222,11 @@ export abstract class LayerInfoDrillPicker<
   private pickFeatureForNewTileset(
     pick: LayerPickData,
     tileset: Cesium3DTileset,
+    metadata: TilesetMetadataLike | undefined,
     sceneOrder: number,
   ) {
     const attributes: LayerInfoAttribute[] = extractTilesetAttributes(
-      tileset,
+      metadata,
       this.layer,
       this.orderOfProperties,
     );
@@ -553,12 +598,23 @@ const extractEntityAttributes = (
   return attributes;
 };
 
+const normalizeMetadataPropertyValue = (rawValue: unknown): unknown => {
+  const value = Array.isArray(rawValue)
+    ? rawValue.length <= 1
+      ? rawValue[0]
+      : rawValue.join(', ')
+    : rawValue;
+  if (typeof value === 'bigint') {
+    return Number(value);
+  }
+  return value;
+};
+
 const extractTilesetAttributes = (
-  tileset: Cesium3DTileset,
+  metadata: TilesetMetadataLike | undefined,
   layer: Layer,
   orderOfProperties: string[],
 ): LayerInfoAttribute[] => {
-  const metadata = tileset['metadata'];
   if (metadata == null) {
     return [];
   }
@@ -568,7 +624,7 @@ const extractTilesetAttributes = (
     .reduce((acc: Record<string, unknown>, id: string) => {
       return {
         ...acc,
-        [id]: metadata.getProperty(id)[0],
+        [id]: normalizeMetadataPropertyValue(metadata.getProperty(id)),
       };
     }, {});
 
@@ -579,14 +635,16 @@ const extractTilesetAttributes = (
   );
 
   for (const propertyName of propertyNames) {
-    const value = properties[propertyName] as any;
+    const value = properties[propertyName];
     if (
-      (typeof value === 'number' || !!value) &&
+      (typeof value === 'number' ||
+        (typeof value === 'string' && value.length > 0) ||
+        typeof value === 'boolean') &&
       !PROPERTIES_TO_EXCLUDE.has(propertyName)
     ) {
       attributes.push({
         key: getTranslationKeyForLayerAttributeName(layer, propertyName),
-        value,
+        value: typeof value === 'boolean' ? String(value) : value,
       });
     }
   }
