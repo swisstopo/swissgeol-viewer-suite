@@ -49,7 +49,7 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
     if (!this.controller.layer.isVisible) {
       return [];
     }
-    const coords = await this.resolvePickCartographic(pick);
+    const coords = this.resolvePickCartographic(pick);
     if (coords === null) {
       return [];
     }
@@ -86,9 +86,7 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
    * sample onto the model. With the basemap hidden that surface is gone, so
    * the click is taken from the depth buffer, which then shows the model.
    */
-  private async resolvePickCartographic(
-    pick: LayerPickData,
-  ): Promise<Cartographic | null> {
+  private resolvePickCartographic(pick: LayerPickData): Cartographic | null {
     if (this.controller.layer.terrain == null || this.isCameraUnderground()) {
       return pick.globePosition.cartographic;
     }
