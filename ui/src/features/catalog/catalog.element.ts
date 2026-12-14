@@ -56,6 +56,9 @@ export class Catalog extends CoreElement {
     }
 
     section.layers {
+      /* Resizing the tabs must not resize the layers observed by initializeHeightSync. */
+      flex-shrink: 0;
+
       /*
        * Layers can take up half of the available space,
        * minus half the space reserved by the header and padding/gap.
