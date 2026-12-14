@@ -3,6 +3,7 @@ import {
   LayerPickData,
 } from 'src/features/layer/info/pickers/layer-info-picker';
 import {
+  Cartesian2,
   Cartesian3,
   Cartographic,
   Ellipsoid,
@@ -31,6 +32,35 @@ import { Id } from 'src/models/id.model';
 import proj4 from 'proj4';
 
 const TIFF_HIGHLIGHT_COLOR = OBJECT_HIGHLIGHT_COLOR.withAlpha(0.6);
+const MODEL_HIGHLIGHT_LIFT_M = 1;
+
+type PickSurface = 'draped' | 'topography' | 'model';
+
+interface HighlightPlacement {
+  heightReference: HeightReference;
+  perPositionHeight: boolean;
+  height: number | undefined;
+}
+
+const CLAMPED_HIGHLIGHT: HighlightPlacement = {
+  heightReference: HeightReference.CLAMP_TO_GROUND,
+  perPositionHeight: false,
+  height: undefined,
+};
+
+const HIGHLIGHT_BY_SURFACE: Record<
+  PickSurface,
+  (centerHeight: number) => HighlightPlacement
+> = {
+  draped: () => CLAMPED_HIGHLIGHT,
+  topography: () => CLAMPED_HIGHLIGHT,
+  // A hidden globe cannot clamp a ground polygon, so sit the cell on the model.
+  model: (centerHeight) => ({
+    heightReference: HeightReference.NONE,
+    perPositionHeight: true,
+    height: centerHeight + MODEL_HIGHLIGHT_LIFT_M,
+  }),
+};
 
 export class LayerInfoPickerForTiff implements LayerInfoPicker {
   private metadata!: TiffMetadata;
@@ -48,8 +78,13 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
     if (!this.controller.layer.isVisible) {
       return [];
     }
+    const surface = this.resolvePickSurface();
+    const coords = this.resolvePickCartographic(pick, surface);
+    if (coords === null) {
+      return [];
+    }
     this.metadata ??= await this.fetchMetadata();
-    const data = await this.pickViaService(pick.globePosition.cartographic);
+    const data = await this.pickViaService(coords, surface);
     if (data === null) {
       return [];
     }
@@ -74,7 +109,67 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
     ];
   }
 
-  private async pickViaService(coords: Cartographic): Promise<PickData | null> {
+  /**
+   * A draped TIFF uses the shared click position.
+   * One with its own terrain uses the topographic surface while the camera is
+   * above a visible basemap, so a translucent terrain cannot redirect the
+   * sample onto the model. With the basemap hidden that surface is gone, so
+   * the click is taken from the depth buffer, which then shows the model.
+   */
+  private resolvePickSurface(): PickSurface {
+    if (this.controller.layer.terrain == null) {
+      return 'draped';
+    }
+    if (!this.viewer.scene.globe.show) {
+      return 'model';
+    }
+    if (this.viewer.scene.cameraUnderground) {
+      return 'draped';
+    }
+    return 'topography';
+  }
+
+  private resolvePickCartographic(
+    pick: LayerPickData,
+    surface: PickSurface,
+  ): Cartographic | null {
+    switch (surface) {
+      case 'draped':
+        return pick.globePosition.cartographic;
+      case 'topography':
+        return this.pickTopographicSurface(pick);
+      case 'model': {
+        const position = this.pickRenderedPosition(pick.windowPosition);
+        return position === null ? null : Cartographic.fromCartesian(position);
+      }
+    }
+  }
+
+  private pickTopographicSurface(pick: LayerPickData): Cartographic {
+    const { scene } = this.viewer;
+    const ray = scene.camera.getPickRay(pick.windowPosition);
+    const hit = ray !== undefined ? scene.globe.pick(ray, scene) : undefined;
+    return hit === undefined
+      ? pick.globePosition.cartographic
+      : Cartographic.fromCartesian(hit);
+  }
+
+  private pickRenderedPosition(windowPosition: Cartesian2): Cartesian3 | null {
+    try {
+      return this.viewer.scene.pickPosition(windowPosition) ?? null;
+    } catch (e) {
+      console.warn(
+        '[pick] Scene.pickPosition threw; skipping TIFF model pick.',
+        e,
+      );
+      return null;
+    }
+  }
+
+  private async pickViaService(
+    coords: Cartographic,
+    surface: PickSurface,
+  ): Promise<PickData | null> {
     const longitude = CesiumMath.toDegrees(coords.longitude);
     const latitude = CesiumMath.toDegrees(coords.latitude);
 
@@ -105,6 +200,7 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
           coords.height,
         ),
         bands: json.values,
+        surface,
       };
     } catch (e) {
       console.error(`failed to pick TIFF ${this.layerId}`, e);
@@ -179,6 +275,7 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
   private createHighlight(data: PickData): Entity {
     const centerCarto = Cartographic.fromCartesian(data.coordinates);
     const geodesic = new EllipsoidGeodesic();
+    const placement = HIGHLIGHT_BY_SURFACE[data.surface](centerCarto.height);
 
     function offsetPosition(
       carto: Cartographic,
@@ -203,7 +300,11 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
       const dLon = dEast / meterPerLon;
 
       return Ellipsoid.WGS84.cartographicToCartesian(
-        new Cartographic(carto.longitude + dLon, carto.latitude + dLat),
+        new Cartographic(
+          carto.longitude + dLon,
+          carto.latitude + dLat,
+          placement.height,
+        ),
       );
     }
 
@@ -222,8 +323,8 @@ export class LayerInfoPickerForTiff implements LayerInfoPicker {
       polygon: {
         hierarchy: new PolygonHierarchy(positions),
         material: TIFF_HIGHLIGHT_COLOR,
-        heightReference: HeightReference.CLAMP_TO_GROUND,
-        perPositionHeight: false,
+        heightReference: placement.heightReference,
+        perPositionHeight: placement.perPositionHeight,
       },
     });
   }
@@ -292,6 +393,7 @@ class LayerInfoForTiff implements LayerInfo {
 interface PickData {
   coordinates: Cartesian3;
   bands: Array<number | null>;
+  surface: PickSurface;
 }
 
 interface TiffMetadata {
