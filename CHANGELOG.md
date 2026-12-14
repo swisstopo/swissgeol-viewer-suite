@@ -1,5 +1,32 @@
 # Changelog
 
+## [v1.17.0]
+
+### Added
+
+- swissALPS3D Subalpine Molasse (SAM) extended and made available without access restriction: all profiles, faults, inner-zone thrusts, main thrust and outer-zone thrusts, with an English legend, overview map and downloads.
+- swissALPS3D Lepontic (LP) milestone 1 added for privileged users: profiles, faults and horizons, with legend and interim report.
+- swissJURA3D model area 1 now includes the full profile set, next to the existing profile selection.
+- Geoenergy layers added: heat flux 500, geothermal gradient, and the GeoMol temperature-model input data.
+- OGC API downloads enabled for GeoCover, swissBEDROCK and swissBUILDINGS3D.
+
+### Changed
+
+- Improved picking Results. Object info Dialog groups results into Exact match, Same position and Nearby. Hovering an entry highlights that feature on the map.
+- swissGEOMOL3D horizons and fault zones updated to the GeoMol26 release, with release notes and OBJ, MOVE and GoCAD downloads. Infoboxes now link to the GeoMol model description.
+- swissBEDROCK 2D and 3D updated to release 2 (reduced mosaic, new bedrock terrain, author and version legends; uncertainty range extended to 50).
+- swissALPS3D Helvetic and Prealps updated to milestone 2 for privileged users, including reports and legends.
+
+### Fixed
+
+- Hidden layers no longer appear in the object info, and a picked object's attributes are no longer shown for every active layer.
+- Object info on 3D Tiles 1.1 layers, including the GeoMol26 horizons, again shows the picked feature's attributes.
+- IDs, years, versions and codes in the object info are no longer shown with thousands separators.
+- Clicks on swissBEDROCK 3D sample the topographic surface while the basemap is visible, and the bedrock model when the basemap is hidden.
+- Deep-well hydrotests use the corrected 3D asset.
+- Various fixes in translations and info boxes
+- Improved stability of swissBEDROCK GeoTIFF Layer.
+
 ## [v1.16.0]
 
 ### Added
