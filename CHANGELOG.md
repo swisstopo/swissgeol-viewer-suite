@@ -16,6 +16,8 @@
 - swissGEOMOL3D horizons and fault zones updated to the GeoMol26 release, with release notes and OBJ, MOVE and GoCAD downloads. Infoboxes now link to the GeoMol model description.
 - swissBEDROCK 2D and 3D updated to release 2 (reduced mosaic, new bedrock terrain, author and version legends; uncertainty range extended to 50).
 - swissALPS3D Helvetic and Prealps updated to milestone 2 for privileged users, including reports and legends.
+- Basemaps now default to 50% transparency on initial load (overridden when a transparency value is set in the URL), and the transparency percentage badge is hidden when the Transparent basemap is selected.
+- GeoCover2D maps reordered in the layer tree and their default transparency values adjusted.
 
 ### Fixed
 
