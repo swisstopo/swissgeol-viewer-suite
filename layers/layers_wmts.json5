@@ -8,10 +8,10 @@
       max_level: 18,
       opacity: 0.8,
       info_box: { source: 'api3.geo.admin.ch' },
-      ogc_source: {
-        type: 'stac',
-        collection: 'ch.swisstopo.geologie-geocover',
-      },
+      // ogc_source: {
+      //   type: 'stac',
+      //   collection: 'ch.swisstopo.geologie-geocover',
+      // },
     },
     // swissGEOCOVER2D - UNCONSOLIDATED
     {
@@ -20,10 +20,10 @@
       max_level: 18,
       opacity: 0.8,
       info_box: { source: 'api3.geo.admin.ch' },
-      ogc_source: {
-        type: 'stac',
-        collection: 'ch.swisstopo.geologie-geocover',
-      },
+      // ogc_source: {
+      //   type: 'stac',
+      //   collection: 'ch.swisstopo.geologie-geocover',
+      // },
     },
     // swissGEOCOVER2D - SURFACE
     {
@@ -32,10 +32,10 @@
       max_level: 18,
       opacity: 0.8,
       info_box: { source: 'api3.geo.admin.ch' },
-      ogc_source: {
-        type: 'stac',
-        collection: 'ch.swisstopo.geologie-geocover',
-      },
+      // ogc_source: {
+      //   type: 'stac',
+      //   collection: 'ch.swisstopo.geologie-geocover',
+      // },
     },
     // swissGEOCOVER2D - LINES
     {
@@ -44,10 +44,10 @@
       max_level: 18,
       opacity: 1,
       info_box: { source: 'api3.geo.admin.ch' },
-      ogc_source: {
-        type: 'stac',
-        collection: 'ch.swisstopo.geologie-geocover',
-      },
+      // ogc_source: {
+      //   type: 'stac',
+      //   collection: 'ch.swisstopo.geologie-geocover',
+      // },
     },
     // swissGEOCOVER2D - TECTO_LINES
     {
@@ -56,10 +56,10 @@
       max_level: 18,
       opacity: 1,
       info_box: { source: 'api3.geo.admin.ch' },
-      ogc_source: {
-        type: 'stac',
-        collection: 'ch.swisstopo.geologie-geocover',
-      },
+      // ogc_source: {
+      //   type: 'stac',
+      //   collection: 'ch.swisstopo.geologie-geocover',
+      // },
     },
     // swissGEOCOVER2D - POINTS
     {
@@ -68,10 +68,10 @@
       max_level: 18,
       opacity: 1,
       info_box: { source: 'api3.geo.admin.ch' },
-      ogc_source: {
-        type: 'stac',
-        collection: 'ch.swisstopo.geologie-geocover',
-      },
+      // ogc_source: {
+      //   type: 'stac',
+      //   collection: 'ch.swisstopo.geologie-geocover',
+      // },
     },
     // Geol. Atlas GA25
     {
