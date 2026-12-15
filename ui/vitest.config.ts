@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
 
 const panelElements =
-  /[/\\](?:core-element|layer-info-list|layer-info-item)\.element\.ts$/;
+  /[/\\](?:core-element|layer-info-list|layer-info-item|catalog-display-list-item)\.element\.ts$/;
 
 export default defineConfig({
   oxc: { exclude: panelElements },

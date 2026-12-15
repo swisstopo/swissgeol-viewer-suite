@@ -12,6 +12,7 @@ import {
   BACKGROUND_LAYER,
   BackgroundLayer,
   BackgroundLayerVariant,
+  DEFAULT_BACKGROUND_OPACITY,
   DEFAULT_BACKGROUND_VARIANT,
   Layer,
   LayerSourceType,
@@ -106,8 +107,8 @@ export class LayerUrlService extends BaseService {
             url,
             'map',
           ) as Id<BackgroundLayerVariant>) ?? DEFAULT_BACKGROUND_VARIANT.id,
-        transparency: Number(
-          this.getBackgroundParamFromUrl(url, 'transparency') ?? '0',
+        opacity: parseBackgroundOpacity(
+          this.getBackgroundParamFromUrl(url, 'transparency'),
         ),
       },
     };
@@ -193,15 +194,14 @@ export class LayerUrlService extends BaseService {
   }
 
   private syncParamsToBackground(params: BackgroundParams): void {
-    const isVisible = params.map !== 'empty_map';
+    const isVisible = params.map !== 'empty_map' && params.opacity !== 0;
     const update: LayerUpdate<BackgroundLayer> = {
-      activeVariantId: isVisible ? params.map : DEFAULT_BACKGROUND_VARIANT.id,
-      opacity: 1 - (params.transparency ?? 0),
+      activeVariantId:
+        params.map !== 'empty_map' ? params.map : DEFAULT_BACKGROUND_VARIANT.id,
+      opacity: params.opacity,
+      isVisible,
     };
     this.layerService.update(BACKGROUND_LAYER.id, update);
-
-    // Update visibility in a later step so it doesn't get overwritten by opacity.
-    this.layerService.update(BACKGROUND_LAYER.id, { isVisible });
   }
 
   private makeLayerParams = (layers: Layer[]): LayerParams => {
@@ -251,7 +251,7 @@ export class LayerUrlService extends BaseService {
   private makeBackgroundParams = (layer: BackgroundLayer): BackgroundParams => {
     return {
       map: layer.isVisible ? layer.activeVariantId : makeId('empty_map'),
-      transparency: 1 - layer.opacity,
+      opacity: layer.opacity,
     };
   };
 
@@ -284,19 +284,7 @@ export class LayerUrlService extends BaseService {
   }
 
   private writeBackgroundParams(params: BackgroundParams, url: URL): void {
-    const mapName = getBackgroundParamName('map');
-    if (params.map === DEFAULT_BACKGROUND_VARIANT.id) {
-      url.searchParams.delete(mapName);
-    } else {
-      url.searchParams.set(mapName, String(params.map));
-    }
-
-    const transparencyName = getBackgroundParamName('transparency');
-    if (params.transparency === 0) {
-      url.searchParams.delete(transparencyName);
-    } else {
-      url.searchParams.set(transparencyName, params.transparency.toFixed(2));
-    }
+    writeBackgroundParamsToUrl(params, url);
   }
 
   private getLayerParamFromUrl(url: URL, key: keyof LayerParams): string[] {
@@ -307,7 +295,7 @@ export class LayerUrlService extends BaseService {
 
   private getBackgroundParamFromUrl(
     url: URL,
-    key: keyof BackgroundParams,
+    key: BackgroundUrlParamKey,
   ): string | null {
     const name = getBackgroundParamName(key);
     return url.searchParams.get(name);
@@ -329,7 +317,7 @@ interface LayerParams {
 
 interface BackgroundParams {
   map: Id<BackgroundLayerVariant>;
-  transparency: number;
+  opacity: number;
 }
 
 const makeEmptyLayerParams = (): LayerParams => ({
@@ -351,5 +339,38 @@ const getLayerParamName = (key: keyof LayerParams): string => {
   }
 };
 
-const getBackgroundParamName = (key: keyof BackgroundParams): string =>
+type BackgroundUrlParamKey = 'map' | 'transparency';
+
+const getBackgroundParamName = (key: BackgroundUrlParamKey): string =>
   key === 'map' ? key : `map_${key}`;
+
+export const parseBackgroundOpacity = (
+  rawTransparency: string | null,
+): number => {
+  if (rawTransparency === null || rawTransparency.trim() === '') {
+    return DEFAULT_BACKGROUND_OPACITY;
+  }
+  const parsed = Number(rawTransparency);
+  return Number.isFinite(parsed)
+    ? 1 - Math.min(1, Math.max(0, parsed))
+    : DEFAULT_BACKGROUND_OPACITY;
+};
+
+export const writeBackgroundParamsToUrl = (
+  params: BackgroundParams,
+  url: URL,
+): void => {
+  const mapName = getBackgroundParamName('map');
+  if (params.map === DEFAULT_BACKGROUND_VARIANT.id) {
+    url.searchParams.delete(mapName);
+  } else {
+    url.searchParams.set(mapName, String(params.map));
+  }
+
+  const transparencyName = getBackgroundParamName('transparency');
+  if (params.opacity.toFixed(2) === DEFAULT_BACKGROUND_OPACITY.toFixed(2)) {
+    url.searchParams.delete(transparencyName);
+  } else {
+    url.searchParams.set(transparencyName, (1 - params.opacity).toFixed(2));
+  }
+};
