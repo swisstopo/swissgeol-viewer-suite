@@ -1,5 +1,6 @@
 import { defineConfig } from 'cypress';
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { addCucumberPreprocessorPlugin } from '@badeball/cypress-cucumber-preprocessor';
 import { default as createBundler } from '@bahmutov/cypress-esbuild-preprocessor';
 
@@ -12,11 +13,19 @@ const setupNodeEvents = async (
   config: Cypress.PluginConfigOptions,
 ): Promise<Cypress.PluginConfigOptions> => {
   const cucumberConfig = JSON.parse(
-    fs.readFileSync('.cypress-cucumber-preprocessorrc.json', 'utf-8'),
+    fs.readFileSync(
+      path.join(
+        config.projectRoot,
+        'cypress/.cypress-cucumber-preprocessorrc.json',
+      ),
+      'utf-8',
+    ),
   );
-  config.env = {
-    ...config.env,
+  // The preprocessor reads its settings from `expose` on Cypress >= 15.17.
+  config.expose = {
+    ...config.expose,
     ...cucumberConfig,
+    tags: 'not @skip',
   };
   await addCucumberPreprocessorPlugin(on, config);
   on(
@@ -25,8 +34,6 @@ const setupNodeEvents = async (
       plugins: [createEsbuildPlugin(config)],
     }),
   );
-  config.env.TAGS = 'not @skip';
-
   // Stabilize WebGL in headless / GPU-less environments for Cesium.
   // Chrome 121+ blocks SwiftShader-WebGL by default; --enable-unsafe-swiftshader re-enables it.
   // --use-angle=swiftshader-webgl replaces the deprecated --use-gl=swiftshader.
@@ -51,7 +58,6 @@ export default defineConfig({
   projectId: '8rsv1p',
   viewportWidth: 1920,
   viewportHeight: 1280,
-  experimentalSourceRewriting: true,
   modifyObstructiveCode: false,
   e2e: {
     setupNodeEvents,

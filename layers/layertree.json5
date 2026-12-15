@@ -83,6 +83,7 @@
             'ga25_profiles_polygons',
             'geomol_cs',
             'j3d_profiles',
+            'j3d_profiles_all',
             'aar3d_aaremassive_cs',
             'geoquat_aaretal_cs',
           ],
@@ -110,7 +111,12 @@
                   children: [
                     {
                       id: 'j3d_ma_01',
-                      children: ['j3d_profiles', 'j3d_faults', 'j3d_horizon'],
+                      children: [
+                        'j3d_profiles',
+                        'j3d_profiles_all',
+                        'j3d_faults',
+                        'j3d_horizon',
+                      ],
                     },
                   ],
                 },
@@ -151,13 +157,6 @@
                     {
                       // 05 - SA3D - SAM
                       id: 'sa3d_SAM',
-                      access: {
-                        groups: [
-                          'viewer.swissgeol-dev-sa3d-privileged',
-                          'viewer.swissgeol-int-sa3d-privileged',
-                          'viewer.swissgeol-prod-sa3d-privileged',
-                        ],
-                      },
                       children: [
                         // 06 - Profiles SAM
                         {
@@ -170,6 +169,8 @@
                           children: [
                             'sa3d_SAM_faults_01',
                             'sa3d_SAM_thrust_faults_01',
+                            'sa3d_SAM_thrust_faults_02',
+                            'sa3d_SAM_thrust_faults_03',
                           ],
                         },
                       ],
@@ -262,6 +263,35 @@
                         {
                           id: 'sa3d_Horizons_WP',
                           children: ['sa3d_WP_horizons_01'],
+                        },
+                      ],
+                    },
+                    // =================================================================
+                    {
+                      // 05 - SA3D - LP
+                      id: 'sa3d_LP',
+                      access: {
+                        groups: [
+                          'viewer.swissgeol-dev-sa3d-privileged', // <=== Reactivate
+                          'viewer.swissgeol-int-sa3d-privileged',
+                          'viewer.swissgeol-prod-sa3d-privileged',
+                        ],
+                      },
+                      children: [
+                        // 06 - Profiles LP
+                        {
+                          id: 'sa3d_Profiles_LP',
+                          children: ['sa3d_LP_profiles_01'],
+                        },
+                        // 06 - Faults LP
+                        {
+                          id: 'sa3d_Faults_LP',
+                          children: ['sa3d_LP_faults_01'],
+                        },
+                        // 06 - Horizons LP
+                        {
+                          id: 'sa3d_Horizons_LP',
+                          children: ['sa3d_LP_horizons_01'],
                         },
                       ],
                     },
@@ -378,10 +408,10 @@
     {
       id: 'geophysics',
       children: [
+        'ch.swisstopo.geologie-reflexionsseismik',
         {
           id: '2d_reflexionseismics',
           children: [
-            'ch.swisstopo.geologie-reflexionsseismik',
             {
               id: '2d_survey_EGEO21',
               children: ['seismic_2d_21_egeo_001', 'seismic_2d_21_egeo_002'],
@@ -454,6 +484,8 @@
       children: [
         'ch.swisstopo.geologie-tiefengeothermie_projekte',
         'ch.swisstopo.geologie-bohrungen_tiefer_500',
+        'ch.swisstopo.geologie-geothermie_gradient',
+        'ch.swisstopo.geologie-geophysik-geothermie',
         'ch.swisstopo.geologie-reflexionsseismik',
         'ch.swisstopo.geologie-thermale_waesser',
         'ch.bfe.grundwasserwaermenutzungspotential',
@@ -461,6 +493,7 @@
         {
           id: 'temp_models',
           children: [
+            'ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten',
             'voxel_geomol_temp_c',
             'temp_iso_60',
             'temp_iso_100',

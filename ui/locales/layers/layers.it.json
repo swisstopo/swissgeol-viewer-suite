@@ -87,7 +87,8 @@
     "ch.swisstopo.geologie-geophysik-aeromagnetische_karte_jura": "Aeromagnetismo Altipiano/Giura 500",
     "ch.swisstopo.geologie-geophysik-aeromagnetische_karte_schweiz": "Aeromagnetismo 500",
     "ch.swisstopo.geologie-geophysik-deklination": "Declinazione 500",
-    "ch.swisstopo.geologie-geophysik-geothermie": "Flusso di calore 500",
+    "ch.swisstopo.geologie-geophysik-geothermie": "Densità di flusso termico 500",
+    "ch.swisstopo.geologie-geothermie_gradient": "Gradiente geotermico",
     "ch.swisstopo.geologie-geophysik-inklination": "Inclinazione 500",
     "ch.swisstopo.geologie-geophysik-totalintensitaet": "Intensità del campo magnetico 500",
     "ch.swisstopo.geologie-geosites": "Geositi",
@@ -141,19 +142,9 @@
     "geoquat_aaretal_cs": "Sezioni GeoQuat Aaretal",
     "j3d_faults": "swissJURA3D-MA1-Faglie",
     "j3d_horizon": "swissJURA3D-MA1-Top Ifenthal-Formation",
-    "j3d_profiles": "swissJURA3D-MA1-Sezioni",
+    "j3d_profiles": "swissJURA3D-MA1-Sezioni (Selezione)",
+    "j3d_profiles_all": "swissJURA3D-MA1-Sezioni",
     "local_model_city_berne": "Città di Berna",
-    "sa3d_HL_faults_01": "HL - M1 Tutte le faglie",
-    "sa3d_HL_horizons_crystl_basement": "HL - M1 Basamento cristallino",
-    "sa3d_HL_horizons_mesozoic_sed": "HL - M1 Sedimenti mesozoici",
-    "sa3d_HL_horizons_nappe": "HL - M1 Falde",
-    "sa3d_HL_profiles_01": "HL - M1 Tutti i profili",
-    "sa3d_PR_faults_01": "PR - M1 Tutte le faglie",
-    "sa3d_PR_horizon_01": "PR - M1 Tutti gli orizzonti",
-    "sa3d_PR_profiles_01": "PR - M1 Tutti i profili",
-    "sa3d_SAM_faults_01": "SAM - M1-2 Faglie",
-    "sa3d_SAM_profiles_01": "SAM - M1-2 Tutti i profili",
-    "sa3d_SAM_thrust_faults_01": "SAM - M1-2 Faglie inverse",
     "seismic_2d_2023_23SIG_A_001": "23SIG_A_001",
     "seismic_2d_2023_23SIG_A_002": "23SIG_A_002",
     "seismic_2d_2023_23SIG_A_003": "23SIG_A_003",
@@ -214,6 +205,7 @@
     "voxel_genf_conductivity": "Rocce sciolte Ginevra - Conducibilità idraulica",
     "voxel_genf_modelling_units": "Rocce sciolte Ginevra - Unità di modellazione",
     "voxel_geomol_temp_c": "swissGEOMOL3D Modello di temperatura",
+    "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Modello di temperatura - dati",
     "voxel_sgrheintal_conductivity": "Rocce sciolte SG-Rheintal - Conducibilità idraulica",
     "voxel_visp_conductivity": "Rocce sciolte Visp - Conducibilità idraulica",
     "voxel_visp_modelling_units": "Rocce sciolte Visp - Unità di modellazione"
@@ -273,18 +265,6 @@
     "natural hazards": "Pericoli naturali",
     "permafrost": "Permafrost",
     "region_3d_models": "Modelli 3D - regionali",
-    "sa3d_Faults_HL": "Faglie",
-    "sa3d_Faults_PR": "Faglie",
-    "sa3d_Faults_SAM": "Faglie",
-    "sa3d_HL": "Elvetico (HL)",
-    "sa3d_Horizons_HL": "Orizzonti",
-    "sa3d_Horizons_PR": "Orizzonti",
-    "sa3d_PR": "Prealpi (PR)",
-    "sa3d_Profiles_HL": "Profili",
-    "sa3d_Profiles_PR": "Profili",
-    "sa3d_Profiles_SAM": "Profili",
-    "sa3d_SAM": "Molassa subalpina (SAM)",
-    "sa3d_aar-massif": "Massiccio dell’Aar",
     "sa3d_models": "Alpi",
     "sheet_divisions": "Divisioni dei fogli",
     "temp_models": "Modelli di temperatura",
@@ -339,6 +319,7 @@
     "litho_lexic_2": "Litologia 2",
     "litho_lexic_3": "Litologia 3",
     "litstrat_lexic": "Litostratigrafia",
+    "ls_correlation_lexic": "Correlazione litostrat.",
     "source": "Fonte",
     "tecto_lexic": "Unità tettoniche",
     "version": "Versione",
@@ -349,6 +330,14 @@
       "logk": "Conducibilità idraulica",
       "Index": "Unità di modellazione",
       "Klasse": "Permeabilità",
+      "vox_filter_filtering_on": "Filtraggio su: ",
+      "vox_filter_klasse_1": "molto grande",
+      "vox_filter_klasse_2": "grande",
+      "vox_filter_klasse_3": "moderatamente grande",
+      "vox_filter_klasse_4": "moderato",
+      "vox_filter_klasse_5": "basso",
+      "vox_filter_klasse_6": "molto basso",
+      "undefined": "non definito",
       "aaretal_lithology_3": "Sedimenti palustri, palude, canneto",
       "aaretal_lithology_4": "Alluvioni sub-recenti a recenti (ghiaia fluviale e torrentizia, sedimenti alluvionali, indifferenziati)",
       "aaretal_lithology_5": "Detrito di pendio / limo di pendio (indifferenziato)",
@@ -465,8 +454,7 @@
       "visp_lithology_2": "Depositi limnici 2",
       "visp_lithology_3": "Depositi limnici 4",
       "visp_lithology_4": "Depositi limnici 5",
-      "visp_lithology_6": "Materiale morenico",
-      "undefined": "non definito"
+      "visp_lithology_6": "Materiale morenico"
     },
     "Tiff": {
       "BEM": "Modello altimetrico del substrato roccioso",
@@ -520,7 +508,14 @@
   "geocat_url": "https://www.geocat.ch/geonetwork/srv/ita/catalog.search#/metadata/{{id}}",
   "info_window": {
     "title": "Info",
-    "zoom_to_object": "Zoom sull'oggetto"
+    "zoom_to_object": "Zoom sull'oggetto",
+    "result_tabs": "Tipi di risultato",
+    "exact_tab": "Esatto",
+    "same_position_tab": "Stessa posizione",
+    "nearby_tab": "Nelle vicinanze",
+    "feature": "Oggetto {{index}}",
+    "feature_numbered": "{{label}} ({{index}})",
+    "distance": "{{distance}} m"
   },
   "info_box": {
     "labels": {
@@ -548,9 +543,9 @@
       "description_sa3d_PR_profiles_01": "Rapporto del modello (ENG)",
       "description_value_sa3d_PR_profiles_01": "PR3D_Report_M1",
       "description_url_sa3d_PR_profiles_01": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Report_M1.pdf",
-      "description_sa3d_SAM_profiles_01": "Rapporto del modello (ENG)",
-      "description_value_sa3d_SAM_profiles_01": "SubalpineMolasse3D_Interim_Report_M1_M2",
-      "description_url_sa3d_SAM_profiles_01": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SubalpineMolasse3D_Interim_Report_M1_M2.pdf",
+      "description_sa3d_SAM_profiles_01": "Model report (ENG)",
+      "description_value_sa3d_SAM_profiles_01": "SAM3D_Report_M3",
+      "description_url_sa3d_SAM_profiles_01": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SubAlpineMolasse3D_Interim_Report_M3.pdf",
       "download_movz_value": "Scarica (.movz)",
       "download_movz_url_j3d_faults": "https://download.swissgeol.ch/download-data/swissJURA3D/MA1/swissJURA3D_MA1_Faults_MOVZ_20260316.zip",
       "download_movz_url_j3d_profiles": "https://download.swissgeol.ch/download-data/swissJURA3D/MA1/swissJURA3D_MA1_Profiles_MOVZ_20260316.zip",
@@ -559,6 +554,7 @@
       "download_03": "Download (.shp)",
       "download_shp_value": "Scarica (.shp)",
       "download_shp_url_j3d_profiles": "https://download.swissgeol.ch/download-data/swissJURA3D/MA1/swissJURA3D_MA1_Profiles_SHP_20260318.zip",
+      "download_ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": "Download dati",
       "contact_url_rocklab_mont-terri": "https://www.mont-terri.ch/fr/contacts",
       "contact_value_rocklab_mont-terri": "https://www.mont-terri.ch/ > contacts"
     },
@@ -566,86 +562,26 @@
       "j3d_horizon": {
         "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
         "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.pdf"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.pdf"
       },
       "j3d_faults": {
         "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
         "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.pdf"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.pdf"
       },
       "j3d_profiles": {
         "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
         "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_DE_viewer.pdf"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/Ma1_%C3%9Cbersichtskarte%20und%20Legende_FR_viewer.pdf"
       },
-      "sa3d_HL_profiles_01": {
-        "title": "Helvetic3D (HL) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D HL è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico elvetico svizzero, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.pdf"
-      },
-      "sa3d_HL_faults_01": {
-        "title": "Helvetic3D (HL) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D HL è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico elvetico svizzero, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.pdf"
-      },
-      "sa3d_HL_horizons_nappe": {
-        "title": "Helvetic3D (HL) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D HL è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico elvetico svizzero, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.pdf"
-      },
-      "sa3d_HL_horizons_mesozoic_sed": {
-        "title": "Helvetic3D (HL) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D HL è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico elvetico svizzero, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.pdf"
-      },
-      "sa3d_HL_horizons_crystl_basement": {
-        "title": "Helvetic3D (HL) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D HL è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico elvetico svizzero, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Helvetic_HL/HL3D_Legend.pdf"
-      },
-      "sa3d_PR_profiles_01": {
-        "title": "Prealpi 3D (PR) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D PR è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico delle Prealpi, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.pdf"
-      },
-      "sa3d_PR_faults_01": {
-        "title": "Prealpi 3D (PR) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D PR è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico delle Prealpi, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.pdf"
-      },
-      "sa3d_PR_horizon_01": {
-        "title": "Prealpi 3D (PR) – Traguardo 1 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D PR è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico delle Prealpi, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.pdf"
-      },
-      "sa3d_SAM_profiles_01": {
-        "title": "Molassa subalpina 3D (SAM) – Traguardi 1 e 2 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D SAM è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico della Molassa subalpina, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.pdf"
-      },
-      "sa3d_SAM_faults_01": {
-        "title": "Molassa subalpina 3D (SAM) – Traguardi 1 e 2 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D SAM è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico della Molassa subalpina, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.pdf"
-      },
-      "sa3d_SAM_thrust_faults_01": {
-        "title": "Molassa subalpina 3D (SAM) – Traguardi 1 e 2 - modello geologico 3D delle Alpi svizzere",
-        "description": "Il modello geologico 3D SAM è una rappresentazione armonizzata delle principali unità litostratigrafiche e strutturali del sottosuolo del dominio tettonico della Molassa subalpina, sviluppata nel progetto swissAlps3D nell'ambito del programma National Geological Model (NGM). Il modello comprende profili di riferimento, superfici di faglia e orizzonti litostratigrafici (limiti geologici). Il suo quadro tettono-stratigrafico si basa sulla Carta tettonica della Svizzera (swisstopo, 2024). I dati di superficie sono armonizzati da dati vettoriali GeoCover, carte GA25 e carte geologiche pubblicate. Nel sottosuolo integra sezioni geologiche, dati di perforazione e dataset geofisici con diversa densità spaziale, combinati tramite un'interpretazione cinematica coerente per garantire un modello geologico 3D consistente. Ulteriori dettagli sono forniti nel rapporto del modello associato e nelle pubblicazioni.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.pdf"
+      "j3d_profiles_all": {
+        "title": "Modello geologico 3D del Giura svizzero. swissJURA3D – Regione di modellazione 1 St-Cergue – Le Sentier",
+        "description": "Il modello geologico 3D swissJURA3D rappresenta tridimensionalmente  il sottosuolo del Giura svizzero, a nord-ovest del bacino della Molassa fino al confine nazionale. La modellazione viene effettuata come parte dello sviluppo del Modello Geologico Nazionale della Svizzera (NGM). swissJURA3D è composto da tre componenti principali: una fitta rete di sezioni geologiche (fence diagram), superfici di faglia modellate e un orizzonte di riferimento litostratigrafico modellato (Top Formazione d'Ifenthal). La principale fonte di dati è costituita dai dati vettoriali geometricamente armonizzati del swissGEOCOVER2D. Nel sottosuolo, il modello si basa su sezioni geologiche, dati di perforazione e dati geofisici caratterizzati da una distribuzione spaziale a densità variabile. Per questo motivo, un’interpretazione cinematica coerente è fondamentale per costruire un modello geologico 3D geometricamente e concettualmente consistente. Questo download rappresenta la prima regione di modellazione. Ulteriori regioni saranno modellizzate e pubblicate progressivamente fino al 2030. Maggiori informazioni sono documentate nella descrizione del modello associata.",
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/MA1_Uebersichtskarte_und_Legende_FR_viewer-alle_Profile.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/Jura3D/MA1/MA1_Uebersichtskarte_und_Legende_FR_viewer-alle_Profile.pdf"
       },
       "rocklab_mont-terri_tunnel": {
         "title": "Laboratorio sotterreneo Mont Terri",
@@ -679,9 +615,15 @@
       },
       "voxel_geomol_temp_c": {
         "title": "Modello di temperatura - dati - Modello di temperatura del sottosuolo dell'altopiano svizzero - dati di input e limite del modello (Ufficio federale di topografia swisstopo)",
+        "description": "Questo dataset mostra la distribuzione tridimensionale della temperatura nel sottosuolo sotto forma di modello voxel. Uno dei parametri principali utilizzati per valutare il potenziale geotermico del Bacino molassico svizzero è la distribuzione della temperatura del sottosuolo. Il modello di temperatura GeoMol15 mostra la distribuzione della temperatura nel sottosuolo dell’altopiano svizzero, dalla quota di superficie fino a una profondità di 9'000 m sotto il livello medio del mare. Il modello volumetrico di base (modello voxel) è composto da celle di taglia 1000 x 1000 x 100 metri. Questo modello voxel è derivato sia dai dati interpretati relativi alla temperatura di superficie sia da un modello di temperatura del sottosuolo non pubblicato (metodo degli elementi finiti; Geowatt AG, 2015).  Quest’ultimo si basa a sua volta principalmente su 31 profili verticali di temperatura e sulle superfici orizzontali tratte dell'Atlante sismico del Bacino molassico svizzero (2012). Il metodo di modellamento della temperatura considera unicamente il flusso termico conduttivo e non il flusso convettivo. Dal modello voxel è stata ricavata una serie di dataset di temperatura che rappresentano varie isoterme, temperature su determinati orizzonti o temperature a profondità situate sotto le quote di superficie. È consigliato di usare questo dataset in combinazione con i dataset del modello di temperature GeoMol15. Alcuni dataset relativi ai modelli di temperatura GeoMol15 sono disponibili per la consultazione online su map.geo.admin.ch, nella sezione Energia > Geotermia.",
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperatura_ModelloVolumetrico.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperatura_ModelloVolumetrico.png"
+      },
+      "ch.swisstopo.geologie-geomol-temperaturmodell_eingangsdaten": {
+        "title": "Modello di temperatura - dati - Modello di temperatura del sottosuolo dell'altopiano svizzero - dati di input e limite del modello (Ufficio federale di topografia swisstopo)",
         "description": "Questo dataset mostra la posizione dei dati di input e il perimetro del modello di temperatura GeoMol15 (metodo degli elementi finiti; Geowatt AG, 2015). Le posizioni dei dati di input mostrate in questo dataset includono le perforazioni esistenti, di cui una è fittizia. Uno dei parametri principali utilizzati per valutare il potenziale geotermico del Bacino molassico svizzero è la distribuzione della temperatura del sottosuolo. Il modello di temperatura GeoMol15 mostra la distribuzione della temperatura nel sottosuolo dell’altopiano svizzero, dalla quota di superficie fino a una profondità di 9'000 m sotto il livello medio del mare. Il modello volumetrico di base (modello voxel) è composto da celle di taglia 1000 x 1000 x 100 metri. Questo modello voxel è derivato sia dai dati interpretati relativi alla temperatura di superficie sia da un modello di temperatura del sottosuolo non pubblicato (metodo degli elementi finiti; Geowatt AG, 2015).  Quest’ultimo si basa a sua volta principalmente su 31 profili verticali di temperatura e sulle superfici orizzontali tratte dell'Atlante sismico del Bacino molassico svizzero (2012). Il metodo di modellamento della temperatura considera unicamente il flusso termico conduttivo e non il flusso convettivo. Dal modello voxel è stata ricavata una serie di dataset di temperatura che rappresentano varie isoterme, temperature su determinati orizzonti o temperature a profondità situate sotto le quote di superficie. È consigliato di usare questo dataset in combinazione con i dataset del modello di temperature GeoMol15. Alcuni dataset relativi ai modelli di temperatura GeoMol15 sono disponibili per la consultazione online su map.geo.admin.ch, nella sezione Energia > Geotermia.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/GMT15/Modello_di_Temperatura_Dati.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/GMT15/Modello_di_Temperatura_Dati.png"
+        "legend_image_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperature_Model_Data.png",
+        "legend_link_url": "https://download.swissgeol.ch/docu-data/GMT15/Temperature_Model_Data.png"
       },
       "temp_iso_60": {
         "title": "Elevazione isotherma 60 °C - Modello di temperatura del sottosuolo dell'altopiano svizzero - elevazione dell'isoterma 60 °C (Ufficio federale di topografia swisstopo)",

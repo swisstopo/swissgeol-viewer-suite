@@ -25,13 +25,33 @@ const numberFormat = new Intl.NumberFormat('de-CH', {
   maximumFractionDigits: 20,
 });
 
+const ungroupedNumberFormat = new Intl.NumberFormat('de-CH', {
+  maximumFractionDigits: 20,
+  useGrouping: false,
+});
+
+const UNGROUPED_NUMBER_KEY_PATTERN =
+  /(?:^|[_-])(?:id|oid|fid|gid|uid|uuid|objectid|version|year|jahr|ann[eé]e|anno|nr|no|code|plz|zip)_?$/i;
+const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Code|Year|Version)$/;
+
+const shouldDisableNumberGrouping = (key: string | TranslationKey): boolean => {
+  const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
+  const withoutNs = raw.includes(':') ? raw.slice(raw.indexOf(':') + 1) : raw;
+  const lastDot = withoutNs.lastIndexOf('.');
+  const name = lastDot === -1 ? withoutNs : withoutNs.slice(lastDot + 1);
+  return (
+    UNGROUPED_NUMBER_KEY_PATTERN.test(name) ||
+    CAMEL_CASE_UNGROUPED_KEY_PATTERN.test(name)
+  );
+};
+
 @customElement('ngm-layer-info-item')
 export class LayerInfoItem extends CoreElement {
   @property({ type: Object })
   accessor info!: LayerInfo;
 
-  @property({ type: Boolean })
-  accessor isFirst!: boolean;
+  @property({ attribute: false })
+  accessor featureAttributes: readonly LayerInfoAttribute[] | undefined;
 
   @state()
   accessor layer!: Layer;
@@ -50,14 +70,6 @@ export class LayerInfoItem extends CoreElement {
       }),
     );
 
-    this.addEventListener('mouseenter', () => {
-      this.info.activateHighlight();
-    });
-
-    this.addEventListener('mouseleave', () => {
-      this.info.deactivateHighlight();
-    });
-
     document.addEventListener('mouseup', this.stopResizing);
     this.register(() =>
       document.removeEventListener('mouseup', this.stopResizing),
@@ -65,15 +77,6 @@ export class LayerInfoItem extends CoreElement {
 
     document.addEventListener('mousemove', this.drag);
     this.register(() => document.removeEventListener('mousemove', this.drag));
-  }
-
-  firstUpdated(): void {
-    if (this.isFirst) {
-      this.shadowRoot!.querySelector('input[type="checkbox"]')!.setAttribute(
-        'checked',
-        'checked',
-      );
-    }
   }
 
   private readonly zoomToObject = (): void => {
@@ -103,9 +106,14 @@ export class LayerInfoItem extends CoreElement {
     this.style.setProperty('--divider-offset', `${offset}px`);
   };
 
-  private formatValue(value: LayerInfoValue): string | TemplateResult {
+  private formatValue(
+    value: LayerInfoValue,
+    key: string | TranslationKey,
+  ): string | TemplateResult {
     if (typeof value === 'number') {
-      return numberFormat.format(value);
+      return shouldDisableNumberGrouping(key)
+        ? ungroupedNumberFormat.format(value)
+        : numberFormat.format(value);
     }
     if (typeof value === 'string' || Array.isArray(value)) {
       return translate(value);
@@ -145,18 +153,13 @@ export class LayerInfoItem extends CoreElement {
 
   readonly render = () => {
     const attributes = [
-      ...this.info.attributes,
+      ...(this.featureAttributes ?? this.info.attributes),
       ...this.makeCustomAttributes(),
     ];
     const visibleAttributes = this.hasLexicService(this.layer)
       ? attributes.filter((attribute) => this.isLinkedAttribute(attribute))
       : attributes;
     return html`
-      <label class="toggle">
-        <input type="checkbox" />
-        ${i18next.t(this.info.title)}
-        <sgc-icon name="chevronDown"></sgc-icon>
-      </label>
       <div class="content">
         <sgc-button color="secondary" @click="${this.zoomToObject}">
           ${i18next.t('layers:info_window.zoom_to_object')}
@@ -204,7 +207,7 @@ export class LayerInfoItem extends CoreElement {
                     </li>
                   `;
                 }
-                const formatted = this.formatValue(value);
+                const formatted = this.formatValue(value, it.key);
                 return html` <li title="${formatted}">${formatted}</li>`;
               },
             )}
@@ -226,30 +229,6 @@ export class LayerInfoItem extends CoreElement {
       gap: 12px;
     }
 
-    /* toggle */
-
-    .toggle {
-      cursor: pointer;
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px;
-      gap: 12px;
-
-      background: var(--sgc-color-bg--grey);
-      border-radius: 4px;
-      color: var(--sgc-color-primary);
-    }
-
-    .toggle > input[type='checkbox'] {
-      display: none;
-    }
-
-    .toggle:has(input:checked) sgc-icon {
-      transform: rotate(180deg);
-    }
-
     /* content */
 
     .content {
@@ -257,10 +236,6 @@ export class LayerInfoItem extends CoreElement {
       flex-direction: column;
       gap: 12px;
       padding-inline: 12px;
-    }
-
-    .toggle:not(:has(input:checked)) + .content {
-      display: none;
     }
 
     /* attributes */

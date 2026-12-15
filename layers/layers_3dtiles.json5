@@ -259,7 +259,7 @@
       id: 'boreholes_deepwells_hydrotest',
       source: {
         type: 'CesiumIon',
-        asset_id: 6010752,
+        asset_id: 6255393,
       },
       order_of_properties: 'boreholes_deepwells_waterin', // << TODO: Change to hydrotest order of properties
     },
@@ -1136,13 +1136,51 @@
         ],
       },
     },
-    // Cross-section (profile)
+    // Cross-section (profile - Selection)
     {
       type: 'Tiles3d',
       id: 'j3d_profiles',
       source: {
         type: 'CesiumIon',
-        asset_id: 4436279,
+        asset_id: 6180866, // 4436279,
+      },
+      //order_of_properties: '',
+      info_box: {
+        source: 'custom',
+        information: [
+          {
+            key: 'contact',
+            value: { key: 'contact_value', url: 'contact_url' },
+          },
+          {
+            key: 'description',
+            value: { key: 'description_value', url: 'description_url' },
+          },
+          {
+            key: 'download_01',
+            value: {
+              key: 'download_movz_value',
+              url: 'download_movz_url_j3d_profiles',
+            },
+          },
+          {
+            key: 'download_03',
+            value: {
+              key: 'download_shp_value',
+              url: 'download_shp_url_j3d_profiles',
+            },
+          },
+          { key: 'dataDate', value: '18.03.2026' },
+        ],
+      },
+    },
+    // Cross-section (profile - All)
+    {
+      type: 'Tiles3d',
+      id: 'j3d_profiles_all',
+      source: {
+        type: 'CesiumIon',
+        asset_id: 6180879,
       },
       //order_of_properties: '',
       info_box: {
@@ -1195,11 +1233,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10486,
+          id: 16746,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4180339,
+          asset_id: 6242553, //4180339,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1213,14 +1251,24 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
             value: {
               key: 'download_movz_value_geomol',
-              url: 'download_movz_url_j3d_horizon',
+              url: 'download_movz_url_top_omm',
             },
           },
           {
@@ -1230,7 +1278,14 @@
               url: 'download_obj_url_top_omm',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_omm',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1242,11 +1297,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10487,
+          id: 16747,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182186,
+          asset_id: 6242561, //4182186,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1260,14 +1315,24 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
             value: {
               key: 'download_movz_value_geomol',
-              url: 'download_movz_url_j3d_horizon',
+              url: 'download_movz_url_top_usm',
             },
           },
           {
@@ -1277,7 +1342,14 @@
               url: 'download_obj_url_top_usm',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_usm',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1289,11 +1361,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10485,
+          id: 16748,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182207,
+          asset_id: 6242558, // 4182207,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1307,8 +1379,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1324,7 +1406,14 @@
               url: 'download_obj_url_top_umm',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_umm',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1336,11 +1425,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10489,
+          id: 16749,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182277,
+          asset_id: 6242344, // 4182277,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1354,8 +1443,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1371,7 +1470,14 @@
               url: 'download_obj_url_base_cen',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_base_cen',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1383,11 +1489,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10488,
+          id: 16750,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182209,
+          asset_id: 6242379, // 4182209,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1401,8 +1507,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1418,7 +1534,14 @@
               url: 'download_obj_url_top_cret',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_cret',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1430,11 +1553,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10500,
+          id: 16751,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182292,
+          asset_id: 6242556, // 4182292,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1448,8 +1571,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1465,7 +1598,14 @@
               url: 'download_obj_url_top_uma',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_uma',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1477,11 +1617,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10490,
+          id: 16752,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182306,
+          asset_id: 6242511, // 4182306,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1495,8 +1635,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1512,7 +1662,14 @@
               url: 'download_obj_url_top_lma',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_lma',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1524,11 +1681,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10491,
+          id: 16753,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182314,
+          asset_id: 6242384, // 4182314,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1542,8 +1699,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1559,7 +1726,14 @@
               url: 'download_obj_url_top_do',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_do',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1571,11 +1745,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10492,
+          id: 16754,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182351,
+          asset_id: 6242504, // 4182351,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1589,8 +1763,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1606,7 +1790,14 @@
               url: 'download_obj_url_top_li',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_li',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1618,11 +1809,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10497,
+          id: 16755,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182626,
+          asset_id: 6242399, // 4182626,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1636,8 +1827,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1653,7 +1854,14 @@
               url: 'download_obj_url_top_keu',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_keu',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1665,11 +1873,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10498,
+          id: 16756,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182378,
+          asset_id: 6242518, // 4182378,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1683,8 +1891,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1700,7 +1918,14 @@
               url: 'download_obj_url_top_mus',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_mus',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1712,11 +1937,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10496,
+          id: 16757,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182395,
+          asset_id: 6242361, // 4182395,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1730,8 +1955,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1747,7 +1982,14 @@
               url: 'download_obj_url_base_mes',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_base_mes',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1759,11 +2001,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10493,
+          id: 16758,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182413,
+          asset_id: 6242374, // 4182413,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1777,8 +2019,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1794,7 +2046,14 @@
               url: 'download_obj_url_top_carb',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_top_carb',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1806,11 +2065,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10494,
+          id: 16759,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182446,
+          asset_id: 6242362, // 4182446,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1824,8 +2083,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1841,11 +2110,18 @@
               url: 'download_obj_url_base_pc',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_base_pc',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
-    //BPC
+    //BPC vermutet
     {
       type: 'Tiles3d',
       id: 'base_pc_vermutet',
@@ -1853,11 +2129,11 @@
         type: 'Ogc',
         ogc_source: {
           type: 'gst',
-          id: 10495,
+          id: 16760,
         },
         display_source: {
           type: 'CesiumIon',
-          asset_id: 4182486,
+          asset_id: 6242369, // 4182486,
         },
       },
       order_of_properties: 'geomol_consolidated_rocks',
@@ -1871,8 +2147,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1888,7 +2174,14 @@
               url: 'download_obj_url_base_pc_vermutet',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_base_pc_vermutet',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -1898,7 +2191,7 @@
       id: 'geomol_faults',
       source: {
         type: 'CesiumIon',
-        asset_id: 267872,
+        asset_id: 6242330, // 267872,
       },
       // download_url: 'https://download.swissgeol.ch/geomol/GeoMol-Faults.zip',
       geocat_id: 'f5661c1b-49e5-41e9-baf1-dee4811eb907',
@@ -1910,8 +2203,18 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description',
-            value: { key: 'description_value', url: 'description_url' },
+            key: 'description_geomol',
+            value: {
+              key: 'description_value_geomol',
+              url: 'description_url_geomol',
+            },
+          },
+          {
+            key: 'release_notes_geomol',
+            value: {
+              key: 'release_notes_value_geomol',
+              url: 'release_notes_url_geomol',
+            },
           },
           {
             key: 'download_01',
@@ -1927,7 +2230,14 @@
               url: 'download_obj_url_geomol_faults',
             },
           },
-          { key: 'dataDate', value: '18.01.2022' },
+          {
+            key: 'download_02',
+            value: {
+              key: 'download_gocad_value',
+              url: 'download_gocad_url_geomol_faults',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -2096,7 +2406,7 @@
       id: 'sa3d_HL_profiles_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4662944,
+        asset_id: 6164698, // 4662944,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2114,7 +2424,7 @@
               url: 'description_url_sa3d_HL_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2122,10 +2432,10 @@
     {
       type: 'Tiles3d',
       id: 'sa3d_HL_faults_01',
-      opacity: 0.18,
+      opacity: 0.1,
       source: {
         type: 'CesiumIon',
-        asset_id: 4662876,
+        asset_id: 6164665, //4662876,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2143,7 +2453,7 @@
               url: 'description_url_sa3d_HL_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2153,7 +2463,7 @@
       id: 'sa3d_HL_horizons_nappe',
       source: {
         type: 'CesiumIon',
-        asset_id: 4662931,
+        asset_id: 6164764, // 4662931,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2171,7 +2481,7 @@
               url: 'description_url_sa3d_HL_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2179,10 +2489,10 @@
     {
       type: 'Tiles3d',
       id: 'sa3d_HL_horizons_mesozoic_sed',
-      opacity: 0.5,
+      opacity: 0.2,
       source: {
         type: 'CesiumIon',
-        asset_id: 4662929,
+        asset_id: 6164755, // 4662929,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2200,7 +2510,7 @@
               url: 'description_url_sa3d_HL_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2210,7 +2520,7 @@
       id: 'sa3d_HL_horizons_crystl_basement',
       source: {
         type: 'CesiumIon',
-        asset_id: 4662928,
+        asset_id: 6164745, // 4662928,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2228,7 +2538,7 @@
               url: 'description_url_sa3d_HL_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2239,7 +2549,7 @@
       id: 'sa3d_PR_profiles_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4662980,
+        asset_id: 6169151, // 4662980,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2257,7 +2567,7 @@
               url: 'description_url_sa3d_PR_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2265,10 +2575,10 @@
     {
       type: 'Tiles3d',
       id: 'sa3d_PR_faults_01',
-      opacity: 0.18,
+      opacity: 0.12,
       source: {
         type: 'CesiumIon',
-        asset_id: 4662974,
+        asset_id: 6169139, // 4662974,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2286,7 +2596,7 @@
               url: 'description_url_sa3d_PR_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2296,7 +2606,7 @@
       id: 'sa3d_PR_horizon_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4662977,
+        asset_id: 6169123, // 4662977,
       },
       //download_url: 'https://download.swissgeol.ch/XXX',
       //geocat_id: '',
@@ -2314,21 +2624,19 @@
               url: 'description_url_sa3d_PR_profiles_01',
             },
           },
-          { key: 'dataDate', value: '28.04.2026' },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
     // =================================================================
-    // SAM - Profiles
+    // SAM - All Profiles
     {
       type: 'Tiles3d',
       id: 'sa3d_SAM_profiles_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4953326,
+        asset_id: 6241970,
       },
-      //download_url: 'https://download.swissgeol.ch/XXX',
-      //geocat_id: '',
       info_box: {
         source: 'custom',
         information: [
@@ -2337,13 +2645,41 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -2354,10 +2690,8 @@
       opacity: 0.18,
       source: {
         type: 'CesiumIon',
-        asset_id: 4953280,
+        asset_id: 6241958,
       },
-      //download_url: 'https://download.swissgeol.ch/XXX',
-      //geocat_id: '',
       info_box: {
         source: 'custom',
         information: [
@@ -2366,26 +2700,52 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
-    // SAM - Thrust Faults
+    // SAM - Inner Zone Thrusts
     {
       type: 'Tiles3d',
       id: 'sa3d_SAM_thrust_faults_01',
       source: {
         type: 'CesiumIon',
-        asset_id: 4953385,
+        asset_id: 6241959,
       },
-      //download_url: 'https://download.swissgeol.ch/XXX',
-      //geocat_id: '',
       info_box: {
         source: 'custom',
         information: [
@@ -2394,13 +2754,149 @@
             value: { key: 'contact_value', url: 'contact_url' },
           },
           {
-            key: 'description_sa3d_SAM_profiles_01',
+            key: 'description_sa3d_SAM',
             value: {
-              key: 'description_value_sa3d_SAM_profiles_01',
-              url: 'description_url_sa3d_SAM_profiles_01',
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
             },
           },
-          { key: 'dataDate', value: '15.06.2026' },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
+        ],
+      },
+    },
+    // SAM - Main Thrust
+    {
+      type: 'Tiles3d',
+      id: 'sa3d_SAM_thrust_faults_02',
+      source: {
+        type: 'CesiumIon',
+        asset_id: 6241960,
+      },
+      info_box: {
+        source: 'custom',
+        information: [
+          {
+            key: 'contact',
+            value: { key: 'contact_value', url: 'contact_url' },
+          },
+          {
+            key: 'description_sa3d_SAM',
+            value: {
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
+        ],
+      },
+    },
+    // SAM - Outer Zone Thrusts
+    {
+      type: 'Tiles3d',
+      id: 'sa3d_SAM_thrust_faults_03',
+      source: {
+        type: 'CesiumIon',
+        asset_id: 6241967,
+      },
+      info_box: {
+        source: 'custom',
+        information: [
+          {
+            key: 'contact',
+            value: { key: 'contact_value', url: 'contact_url' },
+          },
+          {
+            key: 'description_sa3d_SAM',
+            value: {
+              key: 'description_value_sa3d_SAM',
+              url: 'description_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_01_sa3d_SAM',
+            value: {
+              key: 'download_01_value_sa3d_SAM',
+              url: 'download_01_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_02_sa3d_SAM',
+            value: {
+              key: 'download_02_value_sa3d_SAM',
+              url: 'download_02_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_03_sa3d_SAM',
+            value: {
+              key: 'download_03_value_sa3d_SAM',
+              url: 'download_03_url_sa3d_SAM',
+            },
+          },
+          {
+            key: 'download_04_sa3d_SAM',
+            value: {
+              key: 'download_04_value_sa3d_SAM',
+              url: 'download_04_url_sa3d_SAM',
+            },
+          },
+          { key: 'dataDate', value: '16.12.2026' },
         ],
       },
     },
@@ -2488,6 +2984,94 @@
             },
           },
           { key: 'dataDate', value: '15.06.2026' },
+        ],
+      },
+    },
+
+    // =================================================================
+    // LP - Profiles
+    {
+      type: 'Tiles3d',
+      id: 'sa3d_LP_profiles_01',
+      source: {
+        type: 'CesiumIon',
+        asset_id: 6170626,
+      },
+      //download_url: 'https://download.swissgeol.ch/XXX',
+      //geocat_id: '',
+      info_box: {
+        source: 'custom',
+        information: [
+          {
+            key: 'contact',
+            value: { key: 'contact_value', url: 'contact_url' },
+          },
+          {
+            key: 'description_sa3d_SAM_profiles_01',
+            value: {
+              key: 'description_value_sa3d_LP_profiles_01',
+              url: 'description_url_sa3d_LP_profiles_01',
+            },
+          },
+          { key: 'dataDate', value: '16.11.2026' },
+        ],
+      },
+    },
+
+    // LP - Faults
+    {
+      type: 'Tiles3d',
+      id: 'sa3d_LP_faults_01',
+      opacity: 0.2,
+      source: {
+        type: 'CesiumIon',
+        asset_id: 6170611,
+      },
+      //download_url: 'https://download.swissgeol.ch/XXX',
+      //geocat_id: '',
+      info_box: {
+        source: 'custom',
+        information: [
+          {
+            key: 'contact',
+            value: { key: 'contact_value', url: 'contact_url' },
+          },
+          {
+            key: 'description_sa3d_SAM_profiles_01',
+            value: {
+              key: 'description_value_sa3d_LP_profiles_01',
+              url: 'description_url_sa3d_LP_profiles_01',
+            },
+          },
+          { key: 'dataDate', value: '16.11.2026' },
+        ],
+      },
+    },
+    // LP - Horizons
+    {
+      type: 'Tiles3d',
+      id: 'sa3d_LP_horizons_01',
+      source: {
+        type: 'CesiumIon',
+        asset_id: 6170586,
+      },
+      //download_url: 'https://download.swissgeol.ch/XXX',
+      //geocat_id: '',
+      info_box: {
+        source: 'custom',
+        information: [
+          {
+            key: 'contact',
+            value: { key: 'contact_value', url: 'contact_url' },
+          },
+          {
+            key: 'description_sa3d_SAM_profiles_01',
+            value: {
+              key: 'description_value_sa3d_LP_profiles_01',
+              url: 'description_url_sa3d_LP_profiles_01',
+            },
+          },
+          { key: 'dataDate', value: '16.11.2026' },
         ],
       },
     },
@@ -2651,20 +3235,16 @@
       type: 'Tiles3d',
       id: 'swiss_buildings',
       source: {
-        type: 'Url',
-        url: 'https://vectortiles0.geo.admin.ch/3d-tiles/ch.swisstopo.swisstlm3d.3d/20201020/tileset.json',
+        type: 'Ogc',
+        ogc_source: {
+          type: 'stac',
+          collection: 'ch.swisstopo.swissbuildings3d_2',
+        },
+        display_source: {
+          type: 'Url',
+          url: 'https://vectortiles0.geo.admin.ch/3d-tiles/ch.swisstopo.swisstlm3d.3d/20201020/tileset.json',
+        },
       },
-      //      source: {
-      //        type: 'Ogc',
-      //        ogc_source: {
-      //          type: 'stac',
-      //          collection: 'ch.swisstopo.swissbuildings3d_2',
-      //        },
-      //        display_source: {
-      //          type: 'Url',
-      //          url: 'https://vectortiles0.geo.admin.ch/3d-tiles/ch.swisstopo.swisstlm3d.3d/20201020/tileset.json'
-      //        }
-      //      },
       geocat_id: '21c98c73-48da-408b-ab73-8f1ab9d5fbe4',
     },
   ],

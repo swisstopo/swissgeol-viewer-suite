@@ -521,7 +521,6 @@ jobs:
         with:
           command: |
             npm run cypress:run -- \
-              --browser chrome \
               --record \
               --key ${{ secrets.CYPRESS_RECORD_KEY }}
           install: false

@@ -18,11 +18,16 @@ export interface LayerInfoPicker {
   destroy(): void;
 }
 
-export interface LayerPickData {
-  windowPosition: Cartesian2;
+export interface LayerPickPosition {
   globePosition: {
     cartesian: Cartesian3;
     cartographic: Cartographic;
   };
   distance: number;
+}
+
+export interface LayerPickData extends LayerPickPosition {
+  windowPosition: Cartesian2;
+  // Undefined above ground, null when a click from below misses the terrain.
+  undergroundTerrain?: LayerPickPosition | null;
 }
