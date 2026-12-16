@@ -17,7 +17,7 @@ RUN --mount=type=secret,id=github_token \
 
 # Pinned to the current patched release (nginx.org/en/security_advisories.html).
 # Uses the unprivileged variant so the container doesn't run as root.
-FROM nginx/nginx-unprivileged:1.31.9-alpine3.24
+FROM nginx/nginx-unprivileged:1.31.10-alpine3.24
 
 # Declare the non-root runtime user explicitly for static analysis.
 USER nginx
