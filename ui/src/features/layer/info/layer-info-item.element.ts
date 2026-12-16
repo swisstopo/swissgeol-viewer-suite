@@ -31,9 +31,8 @@ const ungroupedNumberFormat = new Intl.NumberFormat('de-CH', {
   useGrouping: false,
 });
 
-const UNGROUPED_NUMBER_KEY_PATTERN =
-  /(?:^|[_-])(?:id|oid|fid|gid|uid|uuid|objectid|version|year|jahr|ann[eé]e|anno|nr|no|code|plz|zip)_?$/i;
-const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Code|Year|Version)$/;
+const UNGROUPED_NUMBER_KEY_PATTERN = /(?:^|_)(?:id|year|version)$/i;
+const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Year|Version)$/;
 
 const shouldDisableNumberGrouping = (key: string | TranslationKey): boolean => {
   const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
