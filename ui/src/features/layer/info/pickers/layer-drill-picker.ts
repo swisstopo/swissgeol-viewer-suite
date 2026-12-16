@@ -2,10 +2,13 @@ import {
   LayerInfoPicker,
   LayerPickData,
 } from 'src/features/layer/info/pickers/layer-info-picker';
+import { partitionPropertyNames } from 'src/features/layer/info/pickers/order-of-properties';
 import { LayerInfo, LayerInfoAttribute } from '../layer-info.model';
 import {
   BoundingSphere,
   Cartesian3,
+  Cesium3DTile,
+  Cesium3DTileContent,
   Cesium3DTileFeature,
   Cesium3DTileset,
   Color,
@@ -82,35 +85,42 @@ interface TilesetMetadataLike {
   getProperty(id: string): unknown;
 }
 
-interface TileLike {
-  metadata?: TilesetMetadataLike;
-  parent?: TileLike;
-}
+/**
+ * Reads the `metadata` of a tile content, tile or tileset.
+ * Cesium (checked with 1.148) implements these getters, but marks them as
+ * private/experimental (3D Tiles 1.1 metadata), so they are missing from its typings.
+ */
+const readExperimentalMetadata = (
+  source: Cesium3DTileContent | Cesium3DTile | Cesium3DTileset | undefined,
+): TilesetMetadataLike | undefined => {
+  const metadata = (source as { metadata?: unknown } | undefined)?.metadata;
+  return metadata != null &&
+    typeof (metadata as TilesetMetadataLike).getPropertyIds === 'function'
+    ? (metadata as TilesetMetadataLike)
+    : undefined;
+};
 
-interface TileContentLike {
-  _tileset?: Cesium3DTileset;
-  tileset?: Cesium3DTileset;
-  _tile?: TileLike;
-  tile?: TileLike;
-  metadata?: TilesetMetadataLike;
-}
-
+/**
+ * Finds the most specific metadata for a picked tile content:
+ * content metadata, then tile metadata (walking up the tile tree), then tileset metadata.
+ */
 const findTilesetMetadata = (
-  content: TileContentLike | undefined,
+  content: Cesium3DTileContent | undefined,
   tileset: Cesium3DTileset,
 ): TilesetMetadataLike | undefined => {
-  if (content?.metadata != null) {
-    return content.metadata;
+  const contentMetadata = readExperimentalMetadata(content);
+  if (contentMetadata !== undefined) {
+    return contentMetadata;
   }
-  let tile = content?.tile ?? content?._tile;
+  let tile: Cesium3DTile | undefined = content?.tile;
   while (tile != null) {
-    if (tile.metadata != null) {
-      return tile.metadata;
+    const tileMetadata = readExperimentalMetadata(tile);
+    if (tileMetadata !== undefined) {
+      return tileMetadata;
     }
     tile = tile.parent;
   }
-  return (tileset as Cesium3DTileset & { metadata?: TilesetMetadataLike })
-    .metadata;
+  return readExperimentalMetadata(tileset);
 };
 
 export abstract class LayerInfoDrillPicker<
@@ -148,8 +158,8 @@ export abstract class LayerInfoDrillPicker<
         hit instanceof Cesium3DTileFeature || isVectorTileFeature(hit)
           ? hit
           : undefined;
-      const content = (hit as { content?: TileContentLike }).content;
-      const tileset = feature?.tileset ?? content?.tileset ?? content?._tileset;
+      const content = (hit as { content?: Cesium3DTileContent }).content;
+      const tileset = feature?.tileset ?? content?.tileset;
       const entity =
         'id' in hit && hit.id instanceof Entity && 'primitive' in hit
           ? hit.id
@@ -171,7 +181,7 @@ export abstract class LayerInfoDrillPicker<
         infos = this.pickFeature(pick, feature, sceneOrder);
       } else if (tileset !== undefined) {
         const metadata = findTilesetMetadata(content, tileset);
-        if (metadata !== undefined || 'metadata' in tileset) {
+        if (metadata !== undefined) {
           infos = this.pickFeatureForNewTileset(
             pick,
             tileset,
@@ -201,7 +211,7 @@ export abstract class LayerInfoDrillPicker<
     feature: Cesium3DTileFeature | VectorTileFeature,
     sceneOrder: number,
   ): LayerInfo[] {
-    const attributes = extractFeatureAttributes(
+    const { attributes, hiddenAttributes } = extractFeatureAttributes(
       feature,
       this.layer,
       this.orderOfProperties,
@@ -213,6 +223,7 @@ export abstract class LayerInfoDrillPicker<
         position: pick.globePosition.cartesian,
         sceneOrder,
         attributes,
+        hiddenAttributes,
         layerId: this.controller.layer.id,
         title: `layers:layers.${this.controller.layer.id}`,
       }),
@@ -225,7 +236,7 @@ export abstract class LayerInfoDrillPicker<
     metadata: TilesetMetadataLike | undefined,
     sceneOrder: number,
   ) {
-    const attributes: LayerInfoAttribute[] = extractTilesetAttributes(
+    const { attributes, hiddenAttributes } = extractTilesetAttributes(
       metadata,
       this.layer,
       this.orderOfProperties,
@@ -236,6 +247,7 @@ export abstract class LayerInfoDrillPicker<
         position: pick.globePosition.cartesian,
         sceneOrder,
         attributes,
+        hiddenAttributes,
         layerId: this.controller.layer.id,
         title:
           this.controller.layer.label ??
@@ -253,7 +265,7 @@ export abstract class LayerInfoDrillPicker<
       return [];
     }
 
-    const attributes = extractEntityAttributes(
+    const { attributes, hiddenAttributes } = extractEntityAttributes(
       this.viewer,
       entity,
       this.orderOfProperties,
@@ -271,6 +283,7 @@ export abstract class LayerInfoDrillPicker<
             entity.properties?.[name]?.getValue(JulianDate.now()),
           ),
         attributes,
+        hiddenAttributes,
         layerId: this.layerId,
         title:
           this.controller.layer.label ??
@@ -326,6 +339,7 @@ class LayerInfoForFeature implements LayerInfo {
   public readonly layerId: Id<Layer>;
   public readonly title: string;
   public readonly attributes: LayerInfoAttribute[];
+  public readonly hiddenAttributes: LayerInfoAttribute[];
   public readonly featureLabel?: string;
   public readonly match = 'scene';
   public readonly sceneOrder: number;
@@ -340,7 +354,7 @@ class LayerInfoForFeature implements LayerInfo {
     private readonly viewer: Viewer,
     data: Pick<
       LayerInfo,
-      'layerId' | 'title' | 'attributes' | 'featureLabel'
+      'layerId' | 'title' | 'attributes' | 'hiddenAttributes' | 'featureLabel'
     > & {
       feature: Cesium3DTileFeature | VectorTileFeature | Cesium3DTileset;
       position: Cartesian3;
@@ -357,6 +371,7 @@ class LayerInfoForFeature implements LayerInfo {
     this.layerId = data.layerId;
     this.title = data.title;
     this.attributes = data.attributes;
+    this.hiddenAttributes = data.hiddenAttributes ?? [];
     this.featureLabel = data.featureLabel;
     this.sceneOrder = data.sceneOrder;
   }
@@ -440,6 +455,7 @@ class LayerInfoForEntity implements LayerInfo {
   public readonly layerId: Id<Layer>;
   public readonly title: string;
   public readonly attributes: LayerInfoAttribute[];
+  public readonly hiddenAttributes: LayerInfoAttribute[];
   public readonly featureLabel?: string;
   public readonly match = 'scene';
   public readonly sceneOrder: number;
@@ -451,7 +467,7 @@ class LayerInfoForEntity implements LayerInfo {
     private readonly viewer: Viewer,
     data: Pick<
       LayerInfo,
-      'layerId' | 'title' | 'attributes' | 'featureLabel'
+      'layerId' | 'title' | 'attributes' | 'hiddenAttributes' | 'featureLabel'
     > & {
       entity: Entity;
       sceneOrder: number;
@@ -461,6 +477,7 @@ class LayerInfoForEntity implements LayerInfo {
     this.layerId = data.layerId;
     this.title = data.title;
     this.attributes = data.attributes;
+    this.hiddenAttributes = data.hiddenAttributes ?? [];
     this.featureLabel = data.featureLabel;
     this.sceneOrder = data.sceneOrder;
   }
@@ -526,39 +543,57 @@ class LayerInfoForEntity implements LayerInfo {
   }
 }
 
+interface ExtractedAttributes {
+  attributes: LayerInfoAttribute[];
+  hiddenAttributes: LayerInfoAttribute[];
+}
+
 const extractFeatureAttributes = (
   feature: Cesium3DTileFeature | VectorTileFeature,
   layer: Layer,
   orderOfProperties: string[],
-): LayerInfoAttribute[] => {
-  const attributes: LayerInfoAttribute[] = [];
-  const propertyNames = sortPropertyNames(
+): ExtractedAttributes => {
+  const { visible, hidden } = partitionPropertyNames(
     feature.getPropertyIds(),
     orderOfProperties,
   );
   const isVector = isVectorTileFeature(feature);
-  for (const propertyName of propertyNames) {
-    if (isVector && VECTOR_PROPERTIES_TO_EXCLUDE.has(propertyName)) {
-      continue;
+  const collect = (
+    names: string[],
+    excludeVectorInternals: boolean,
+  ): LayerInfoAttribute[] => {
+    const result: LayerInfoAttribute[] = [];
+    for (const propertyName of names) {
+      if (
+        isVector &&
+        excludeVectorInternals &&
+        VECTOR_PROPERTIES_TO_EXCLUDE.has(propertyName)
+      ) {
+        continue;
+      }
+      const value = feature.getProperty(propertyName);
+      if (typeof value === 'number' || !!value) {
+        result.push({
+          key: getTranslationKeyForLayerAttributeName(layer, propertyName),
+          value,
+        });
+      }
     }
-    const value = feature.getProperty(propertyName);
-    if (typeof value === 'number' || !!value) {
-      attributes.push({
-        key: getTranslationKeyForLayerAttributeName(layer, propertyName),
-        value,
-      });
-    }
-  }
-  return attributes;
+    return result;
+  };
+  return {
+    attributes: collect(visible, orderOfProperties.length === 0),
+    hiddenAttributes: collect(hidden, true),
+  };
 };
 
 const extractEntityAttributes = (
   viewer: Viewer,
   entity: Entity,
   orderOfProperties: string[],
-): LayerInfoAttribute[] => {
+): ExtractedAttributes => {
   if (entity.properties === undefined) {
-    return [];
+    return { attributes: [], hiddenAttributes: [] };
   }
 
   const geomDataSource = viewer.dataSources.getByName(
@@ -573,29 +608,39 @@ const extractEntityAttributes = (
     noEditGeomDataSource?.entities.contains(entity)
   ) {
     // If the entity is a drawing, then we simply show its id.
-    return [{ key: 'geomId', value: entity.id }];
+    return {
+      attributes: [{ key: 'geomId', value: entity.id }],
+      hiddenAttributes: [],
+    };
   }
 
   const properties = entity.properties.getValue(
     JulianDate.fromDate(new Date()),
   );
-  const sortedPropertyNames = sortPropertyNames(
+  const { visible, hidden } = partitionPropertyNames(
     Object.keys(properties),
     orderOfProperties,
   );
 
-  const attributes: LayerInfoAttribute[] = [{ key: 'id', value: entity.id }];
-  for (const key of sortedPropertyNames) {
-    const value = properties[key];
-    if (
-      typeof value === 'number' ||
-      isTemplateResult(value) ||
-      (typeof value === 'string' && /[A-Za-z0-9]/g.test(value))
-    ) {
-      attributes.push({ key, value });
+  const collect = (names: string[]): LayerInfoAttribute[] => {
+    const result: LayerInfoAttribute[] = [];
+    for (const key of names) {
+      const value = properties[key];
+      if (
+        typeof value === 'number' ||
+        isTemplateResult(value) ||
+        (typeof value === 'string' && /[A-Za-z0-9]/g.test(value))
+      ) {
+        result.push({ key, value });
+      }
     }
-  }
-  return attributes;
+    return result;
+  };
+
+  return {
+    attributes: collect(visible),
+    hiddenAttributes: collect(hidden),
+  };
 };
 
 const normalizeMetadataPropertyValue = (rawValue: unknown): unknown => {
@@ -614,9 +659,9 @@ const extractTilesetAttributes = (
   metadata: TilesetMetadataLike | undefined,
   layer: Layer,
   orderOfProperties: string[],
-): LayerInfoAttribute[] => {
+): ExtractedAttributes => {
   if (metadata == null) {
-    return [];
+    return { attributes: [], hiddenAttributes: [] };
   }
 
   const properties: Record<string, unknown> = metadata
@@ -628,44 +673,37 @@ const extractTilesetAttributes = (
       };
     }, {});
 
-  const attributes: LayerInfoAttribute[] = [];
-  const propertyNames = sortPropertyNames(
+  const { visible, hidden } = partitionPropertyNames(
     Object.keys(properties),
     orderOfProperties,
   );
 
-  for (const propertyName of propertyNames) {
-    const value = properties[propertyName];
-    if (
-      (typeof value === 'number' ||
-        (typeof value === 'string' && value.length > 0) ||
-        typeof value === 'boolean') &&
-      !PROPERTIES_TO_EXCLUDE.has(propertyName)
-    ) {
-      attributes.push({
-        key: getTranslationKeyForLayerAttributeName(layer, propertyName),
-        value: typeof value === 'boolean' ? String(value) : value,
-      });
-    }
-  }
-  return attributes;
-};
-
-const sortPropertyNames = (
-  propertyNames: string[],
-  orderOfProperties: string[] = [],
-): string[] => {
-  const lowerPriorityProps = propertyNames
-    .filter((prop) => !orderOfProperties.includes(prop))
-    .sort((left, right) => {
-      const titleLeft = left.toLowerCase();
-      const titleRight = right.toLowerCase();
-      if (titleLeft === titleRight) {
-        return 0;
+  const collect = (
+    names: string[],
+    excludeInternals: boolean,
+  ): LayerInfoAttribute[] => {
+    const result: LayerInfoAttribute[] = [];
+    for (const propertyName of names) {
+      const value = properties[propertyName];
+      if (
+        (typeof value === 'number' || typeof value === 'boolean' || !!value) &&
+        (!excludeInternals || !PROPERTIES_TO_EXCLUDE.has(propertyName))
+      ) {
+        result.push({
+          key: getTranslationKeyForLayerAttributeName(layer, propertyName),
+          value: (typeof value === 'boolean'
+            ? String(value)
+            : value) as LayerInfoAttribute['value'],
+        });
       }
-      return titleLeft > titleRight ? 1 : -1;
-    });
-  return [...orderOfProperties, ...lowerPriorityProps];
+    }
+    return result;
+  };
+
+  return {
+    attributes: collect(visible, orderOfProperties.length === 0),
+    hiddenAttributes: collect(hidden, true),
+  };
 };
 
 /**

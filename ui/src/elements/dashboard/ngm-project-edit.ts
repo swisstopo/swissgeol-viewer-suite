@@ -76,6 +76,7 @@ export class NgmProjectEdit extends LitElementI18n {
       downloadUrl: null,
       infoBox: null,
       customProperties: {},
+      orderOfProperties: [],
       isLocal: true,
     } satisfies KmlLayer);
 

@@ -83,6 +83,7 @@ export class IonService extends BaseService {
           downloadUrl: null,
           infoBox: null,
           customProperties: {},
+          orderOfProperties: [],
         } satisfies KmlLayer;
       case '3DTILES':
         return {

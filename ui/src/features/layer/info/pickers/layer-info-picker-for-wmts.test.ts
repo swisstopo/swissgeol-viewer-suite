@@ -22,8 +22,7 @@ const service = vi.hoisted(() => ({
   shouldUseGeoAdminIdentify: vi.fn(),
   fetchIdentifyResults: vi.fn(),
   fetchServiceFeatureInfo: vi.fn(),
-  fetchHtmlPopup: vi.fn(),
-  extractPopupAttributes: vi.fn(),
+  fetchIdentifyAttributes: vi.fn(),
   mapFeaturePropertiesToAttributes: vi.fn(),
 }));
 
@@ -89,9 +88,14 @@ const createPicker = (metersPerPixel = 1) => {
 beforeEach(() => {
   vi.resetAllMocks();
   service.shouldUseGeoAdminIdentify.mockReturnValue(true);
-  service.fetchHtmlPopup.mockResolvedValue('');
-  service.extractPopupAttributes.mockReturnValue([]);
-  service.mapFeaturePropertiesToAttributes.mockReturnValue([]);
+  service.fetchIdentifyAttributes.mockResolvedValue({
+    attributes: [],
+    hiddenAttributes: [],
+  });
+  service.mapFeaturePropertiesToAttributes.mockReturnValue({
+    attributes: [],
+    hiddenAttributes: [],
+  });
 });
 
 describe('WMTS info features', () => {

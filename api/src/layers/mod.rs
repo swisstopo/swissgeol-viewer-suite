@@ -1,5 +1,6 @@
 use crate::data::TranslatedString;
 use crate::layers::config::{Parse, ParseContext};
+use anyhow::anyhow;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -71,6 +72,11 @@ pub struct Layer {
     /// A mapping of custom properties that should be appended to each pick info on the layer.
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub custom_properties: HashMap<String, String>,
+
+    /// The properties to display when picking this layer, in the given order.
+    /// If omitted or empty, all properties are displayed in default order.
+    #[serde(default, skip_serializing_if = "LayerOrderOfProperties::is_empty")]
+    pub order_of_properties: LayerOrderOfProperties,
 
     /// Access control configuration for the layer.
     /// If absent, then the layer doesn't have any access restrictions.
@@ -147,12 +153,55 @@ pub enum LayerDetail {
     Kml(KMLLayer),
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum LayerOrderOfProperties {
+    Reference(String),
+    Definition(Vec<String>),
+}
+
+impl Default for LayerOrderOfProperties {
+    #[inline]
+    fn default() -> Self {
+        Self::Definition(vec![])
+    }
+}
+
+impl LayerOrderOfProperties {
+    #[inline]
+    fn is_empty(&self) -> bool {
+        match self {
+            LayerOrderOfProperties::Reference(_) => false,
+            LayerOrderOfProperties::Definition(order) => order.is_empty(),
+        }
+    }
+}
+
+impl Parse for LayerOrderOfProperties {
+    fn parse(self, context: &mut ParseContext) -> anyhow::Result<Self> {
+        match self {
+            order @ LayerOrderOfProperties::Definition(_) => Ok(order),
+            LayerOrderOfProperties::Reference(name) => {
+                let definition =
+                    context
+                        .config
+                        .order_of_properties
+                        .get(&name)
+                        .ok_or_else(|| {
+                            anyhow!("[{}] Unknown order of properties: {name}", context.display)
+                        })?;
+                Ok(LayerOrderOfProperties::Definition(definition.clone()))
+            }
+        }
+    }
+}
+
 impl Parse for Layer {
     fn parse(mut self, context: &mut ParseContext) -> anyhow::Result<Self> {
+        self.order_of_properties = self.order_of_properties.parse(context)?;
         self.detail = match self.detail {
             LayerDetail::Voxel(detail) => LayerDetail::Voxel(detail.parse(context)?),
             LayerDetail::Tiff(detail) => LayerDetail::Tiff(detail.parse(context)?),
-            LayerDetail::Tiles3d(detail) => LayerDetail::Tiles3d(detail.parse(context)?),
             detail => detail,
         };
         Ok(self)

@@ -619,7 +619,8 @@
     "nearby_tab": "Nearby",
     "feature": "Feature {{index}}",
     "feature_numbered": "{{label}} ({{index}})",
-    "distance": "{{distance}} m"
+    "distance": "{{distance}} m",
+    "hidden_properties": "Hidden properties ({{count}})"
   },
   "info_box": {
     "labels": {

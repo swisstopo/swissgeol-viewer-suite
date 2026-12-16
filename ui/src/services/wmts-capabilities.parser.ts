@@ -46,6 +46,7 @@ export function parseWmsCapabilities(
       credit: layerName.split('.')[1],
       times: makeTimes(defaultTimestamp, timestamps),
       customProperties: {},
+      orderOfProperties: [],
       ogcSource: null,
     });
   }
@@ -114,6 +115,7 @@ export function parseWmtsCapabilities(
         tileMatrixSet: tileMatrixSet ?? 'EPSG:3857',
         ...(wgs84Extent ? { wgs84Extent } : {}),
       },
+      orderOfProperties: [],
       ogcSource: null,
     });
   }

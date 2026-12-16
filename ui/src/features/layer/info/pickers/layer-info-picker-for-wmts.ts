@@ -111,20 +111,20 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
     return getWmtsHits(serviceFeatures, geom2056, {
       type: 'Point',
       coordinates: geom2056,
-    }).map(
-      ({ feature, geometry, distance, label }) =>
-        new LayerInfoForWmts(this.viewer, this.highlights, {
-          createHighlight: () => this.createEntitiesForGeometry(geometry),
-          title: `layers:layers.${this.controller.layer.id}`,
-          layerId: this.controller.layer.id,
-          featureLabel: label,
-          distance,
-          match: 'direct',
-          attributes: this.service.mapFeaturePropertiesToAttributes(
-            feature.properties,
-          ),
-        }),
-    );
+    }).map(({ feature, geometry, distance, label }) => {
+      const { attributes, hiddenAttributes } =
+        this.service.mapFeaturePropertiesToAttributes(feature.properties);
+      return new LayerInfoForWmts(this.viewer, this.highlights, {
+        createHighlight: () => this.createEntitiesForGeometry(geometry),
+        title: `layers:layers.${this.controller.layer.id}`,
+        layerId: this.controller.layer.id,
+        featureLabel: label,
+        distance,
+        match: 'direct',
+        attributes,
+        hiddenAttributes,
+      });
+    });
   }
 
   destroy(): void {
@@ -136,8 +136,8 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
     symbolToleranceMeters: number,
   ): Promise<LayerInfoForWmts> {
     const lang = i18next.language;
-    const html = await this.service.fetchHtmlPopup(result, lang);
-    const attributes = this.service.extractPopupAttributes(html);
+    const { attributes, hiddenAttributes } =
+      await this.service.fetchIdentifyAttributes(result, lang);
     return new LayerInfoForWmts(this.viewer, this.highlights, {
       createHighlight: () => this.createEntitiesForGeometry(geometry),
       title: `layers:layers.${this.controller.layer.id}`,
@@ -148,6 +148,7 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
         ? 'direct'
         : 'nearby',
       attributes,
+      hiddenAttributes,
       identifyResult: result,
       service: this.service,
     });
@@ -297,6 +298,7 @@ class LayerInfoForWmts implements LayerInfo {
   public readonly distance: number;
   public readonly match: 'direct' | 'nearby';
   public attributes: LayerInfoAttribute[];
+  public hiddenAttributes: LayerInfoAttribute[];
 
   private readonly createHighlight: () => Entity[];
   private entities?: Entity[];
@@ -307,7 +309,10 @@ class LayerInfoForWmts implements LayerInfo {
   constructor(
     private readonly viewer: Viewer,
     private readonly dataSource: CustomDataSource,
-    data: Pick<LayerInfo, 'layerId' | 'title' | 'attributes'> & {
+    data: Pick<
+      LayerInfo,
+      'layerId' | 'title' | 'attributes' | 'hiddenAttributes'
+    > & {
       createHighlight: () => Entity[];
       layerId: Id<WmtsLayer>;
       featureLabel?: string;
@@ -324,6 +329,7 @@ class LayerInfoForWmts implements LayerInfo {
     this.title = data.title;
     this.layerId = data.layerId;
     this.attributes = data.attributes;
+    this.hiddenAttributes = data.hiddenAttributes ?? [];
     this.identifyResult = data.identifyResult ?? null;
     this.service = data.service ?? null;
   }
@@ -333,8 +339,10 @@ class LayerInfoForWmts implements LayerInfo {
       return;
     }
     try {
-      const html = await this.service.fetchHtmlPopup(this.identifyResult, lang);
-      this.attributes = this.service.extractPopupAttributes(html);
+      const { attributes, hiddenAttributes } =
+        await this.service.fetchIdentifyAttributes(this.identifyResult, lang);
+      this.attributes = attributes;
+      this.hiddenAttributes = hiddenAttributes;
     } catch (error) {
       console.error(
         `Failed to refresh attributes for layer ${this.layerId} in language ${lang}:`,

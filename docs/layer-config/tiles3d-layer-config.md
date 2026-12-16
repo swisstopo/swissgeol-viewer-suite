@@ -18,10 +18,12 @@ Tiles3d layers are layers that display data in the 3dtiles format.
   // @required
   source: {},
 
-  // The order in which the layer's properties are sorted when displayed.
-  // Keys that are left out will be sorted below any sorted ones, in default order.
+  // The properties to display when picking this layer, in the given order.
+  // Available on all layer types (see shared-layer-config.md).
+  // When omitted or empty, all properties are displayed in default order.
+  // When non-empty, only the listed properties are displayed in the given order.
   //
-  // @type string[]
+  // @type string[] | string
   // @default []
   order_of_properties: [],
 }

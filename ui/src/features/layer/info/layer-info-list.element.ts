@@ -311,6 +311,7 @@ export class LayerInfoList extends CoreElement {
           <ngm-layer-info-item
             .info=${info}
             .featureAttributes=${info.attributes}
+            .hiddenAttributes=${info.hiddenAttributes}
           ></ngm-layer-info-item>
         </article>`,
       );
@@ -345,6 +346,7 @@ export class LayerInfoList extends CoreElement {
                   ? html`<ngm-layer-info-item
                       .info=${info}
                       .featureAttributes=${info.attributes}
+                      .hiddenAttributes=${info.hiddenAttributes}
                     ></ngm-layer-info-item>`
                   : nothing
               }

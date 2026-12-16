@@ -35,7 +35,7 @@ pub struct LayerConfig {
     #[serde(default, skip_serializing)]
     pub tiff_displays: HashMap<String, TiffLayerBandDisplayDefinition>,
 
-    /// A list of tiles3d property orders what may be reused by multiple layers.
+    /// A list of property orders that may be reused by multiple layers.
     /// Each entry's key is used to identify it within this config.
     #[serde(default, skip_serializing)]
     pub order_of_properties: HashMap<String, Vec<String>>,

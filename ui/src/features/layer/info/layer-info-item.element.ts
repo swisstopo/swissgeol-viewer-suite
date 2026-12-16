@@ -1,6 +1,6 @@
 import { customElement, property, state } from 'lit/decorators.js';
 import { CoreElement } from 'src/features/core';
-import { css, html, TemplateResult } from 'lit';
+import { css, html, nothing, PropertyValues, TemplateResult } from 'lit';
 import {
   isLayerInfoLexicTerm,
   isLayerInfoUrl,
@@ -20,6 +20,7 @@ import {
   LayerService,
 } from 'src/features/layer';
 import { isLexicTermUrl } from 'src/features/lexic/lexic-url';
+import { getDebugLayerAttributesParam } from 'src/permalink';
 
 const numberFormat = new Intl.NumberFormat('de-CH', {
   maximumFractionDigits: 20,
@@ -30,9 +31,21 @@ const ungroupedNumberFormat = new Intl.NumberFormat('de-CH', {
   useGrouping: false,
 });
 
-const UNGROUPED_NUMBER_KEY_PATTERN =
-  /(?:^|[_-])(?:id|oid|fid|gid|uid|uuid|objectid|version|year|jahr|ann[eé]e|anno|nr|no|code|plz|zip)_?$/i;
-const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Code|Year|Version)$/;
+const UNGROUPED_NUMBER_KEY_PATTERN = /(?:^|_)(?:id|year|version)$/i;
+const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Year|Version)$/;
+
+const ATTRIBUTE_TRANSLATION_PREFIX = 'layers:properties.';
+
+/**
+ * Returns the attribute's raw key as used in `order_of_properties`.
+ * Translation keys are reduced to their most generic variant (`layers:properties.<key>`).
+ */
+const getRawAttributeKey = (key: string | TranslationKey): string => {
+  const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
+  return raw.startsWith(ATTRIBUTE_TRANSLATION_PREFIX)
+    ? raw.slice(ATTRIBUTE_TRANSLATION_PREFIX.length)
+    : raw;
+};
 
 const shouldDisableNumberGrouping = (key: string | TranslationKey): boolean => {
   const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
@@ -53,8 +66,14 @@ export class LayerInfoItem extends CoreElement {
   @property({ attribute: false })
   accessor featureAttributes: readonly LayerInfoAttribute[] | undefined;
 
+  @property({ attribute: false })
+  accessor hiddenAttributes: readonly LayerInfoAttribute[] | undefined;
+
   @state()
   accessor layer!: Layer;
+
+  @state()
+  private accessor isHiddenExpanded = false;
 
   private dragAnchorX: number | null = null;
 
@@ -79,8 +98,19 @@ export class LayerInfoItem extends CoreElement {
     this.register(() => document.removeEventListener('mousemove', this.drag));
   }
 
+  willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
+    if (changedProperties.has('info')) {
+      this.isHiddenExpanded = false;
+    }
+  }
+
   private readonly zoomToObject = (): void => {
     this.info.zoomToObject();
+  };
+
+  private readonly toggleHiddenAttributes = (): void => {
+    this.isHiddenExpanded = !this.isHiddenExpanded;
   };
 
   private readonly startResizing = (event: MouseEvent) => {
@@ -156,66 +186,126 @@ export class LayerInfoItem extends CoreElement {
       ...(this.featureAttributes ?? this.info.attributes),
       ...this.makeCustomAttributes(),
     ];
-    const visibleAttributes = this.hasLexicService(this.layer)
+    const isDebug = getDebugLayerAttributesParam();
+    const rawHiddenAttributes = isDebug
+      ? (this.hiddenAttributes ?? this.info.hiddenAttributes ?? [])
+      : [];
+    const isLexic = this.hasLexicService(this.layer);
+    const visibleAttributes = isLexic
       ? attributes.filter((attribute) => this.isLinkedAttribute(attribute))
       : attributes;
+    const visibleHiddenAttributes = isLexic
+      ? rawHiddenAttributes.filter((attribute) =>
+          this.isLinkedAttribute(attribute),
+        )
+      : rawHiddenAttributes;
+
     return html`
       <div class="content">
         <sgc-button color="secondary" @click="${this.zoomToObject}">
           ${i18next.t('layers:info_window.zoom_to_object')}
           <ngm-core-icon icon="zoomPlus"></ngm-core-icon>
         </sgc-button>
-        <div class="attributes">
-          <ul class="attribute-names">
-            ${repeat(
-              visibleAttributes,
-              (it) => it.key,
-              (it) => {
-                const translatedKey = translate(it.key);
-                return html` <li title="${translatedKey}">
-                  ${translatedKey}
-                </li>`;
-              },
-            )}
-          </ul>
-          <div class="divider" @mousedown="${this.startResizing}"></div>
-          <ul class="attribute-values">
-            ${repeat(
-              visibleAttributes,
-              (it) => it.key,
-              (it) => {
-                const value = this.normalizeAttributeValue(it.value);
-                if (isLayerInfoLexicTerm(value)) {
-                  return html`
-                    <li>
-                      <ngm-lexic-term-link
-                        .termUrl=${value.termUrl}
-                      ></ngm-lexic-term-link>
-                    </li>
-                  `;
-                }
-                if (isLayerInfoUrl(value)) {
-                  return html`
-                    <li>
-                      <a
-                        href="${value.url}"
-                        title="${value.url}"
-                        rel="external noopener nofollow"
-                        target="_blank"
-                        >${value.name ?? value.url}</a
-                      >
-                    </li>
-                  `;
-                }
-                const formatted = this.formatValue(value, it.key);
-                return html` <li title="${formatted}">${formatted}</li>`;
-              },
-            )}
-          </ul>
-        </div>
+        ${
+          visibleAttributes.length > 0
+            ? this.renderAttributeTable(visibleAttributes, isDebug)
+            : nothing
+        }
+        ${
+          visibleHiddenAttributes.length > 0
+            ? html`
+                <div class="hidden-attributes">
+                  <button
+                    type="button"
+                    class="hidden-attributes-toggle"
+                    aria-expanded=${this.isHiddenExpanded}
+                    @click=${this.toggleHiddenAttributes}
+                  >
+                    <span>
+                      ${i18next.t('layers:info_window.hidden_properties', {
+                        count: visibleHiddenAttributes.length,
+                      })}
+                    </span>
+                    <sgc-icon name="chevronDown" aria-hidden="true"></sgc-icon>
+                  </button>
+                  ${
+                    this.isHiddenExpanded
+                      ? this.renderAttributeTable(
+                          visibleHiddenAttributes,
+                          isDebug,
+                        )
+                      : nothing
+                  }
+                </div>
+              `
+            : nothing
+        }
       </div>
     `;
   };
+
+  private renderAttributeTable(
+    attributes: readonly LayerInfoAttribute[],
+    isDebug: boolean,
+  ) {
+    return html`
+      <div class="attributes ${isDebug ? 'is-debug' : ''}">
+        <ul class="attribute-names">
+          ${repeat(
+            attributes,
+            (it, index) => `${index}-${String(it.key)}`,
+            (it) => {
+              const translatedKey = translate(it.key);
+              const rawKey = isDebug ? getRawAttributeKey(it.key) : null;
+              if (rawKey === null || rawKey === translatedKey) {
+                return html` <li title="${translatedKey}">
+                  ${translatedKey}
+                </li>`;
+              }
+              return html` <li title="${translatedKey} (${rawKey})">
+                <span class="label">${translatedKey}</span>
+                <span class="raw-key">${rawKey}</span>
+              </li>`;
+            },
+          )}
+        </ul>
+        <div class="divider" @mousedown="${this.startResizing}"></div>
+        <ul class="attribute-values">
+          ${repeat(
+            attributes,
+            (it, index) => `${index}-${String(it.key)}`,
+            (it) => {
+              const value = this.normalizeAttributeValue(it.value);
+              if (isLayerInfoLexicTerm(value)) {
+                return html`
+                  <li>
+                    <ngm-lexic-term-link
+                      .termUrl=${value.termUrl}
+                    ></ngm-lexic-term-link>
+                  </li>
+                `;
+              }
+              if (isLayerInfoUrl(value)) {
+                return html`
+                  <li>
+                    <a
+                      href="${value.url}"
+                      title="${value.url}"
+                      rel="external noopener nofollow"
+                      target="_blank"
+                      >${value.name ?? value.url}</a
+                    >
+                  </li>
+                `;
+              }
+              const formatted = this.formatValue(value, it.key);
+              return html` <li title="${formatted}">${formatted}</li>`;
+            },
+          )}
+        </ul>
+      </div>
+    `;
+  }
 
   static readonly styles = css`
     :host,
@@ -319,6 +409,69 @@ export class LayerInfoItem extends CoreElement {
 
     .attributes > ul.attribute-values > li {
       padding-left: 16px;
+    }
+
+    /* In debug mode, all rows get the same height so names and values stay aligned. */
+    .attributes.is-debug > ul > li {
+      min-height: 56px;
+    }
+
+    .attributes.is-debug > ul.attribute-names > li {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .attributes.is-debug .label,
+    .attributes.is-debug .raw-key {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attributes .raw-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: normal;
+      color: var(--sgc-color-text--disabled, #6b7280);
+      user-select: all;
+    }
+
+    .hidden-attributes {
+      border-top: 1px solid var(--sgc-color-border--default);
+      padding-top: 8px;
+    }
+
+    .hidden-attributes-toggle {
+      width: 100%;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 4px;
+      color: var(--sgc-color-primary);
+      background: transparent;
+      cursor: pointer;
+      text-align: start;
+      ${applyTypography('body-2-bold')}
+
+      &:hover,
+      &[aria-expanded='true'] {
+        background-color: var(--sgc-color-bg--grey);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--sgc-color-primary);
+        outline-offset: -2px;
+      }
+
+      &[aria-expanded='true'] sgc-icon {
+        transform: rotate(180deg);
+      }
     }
   `;
 }

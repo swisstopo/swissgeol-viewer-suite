@@ -67,6 +67,7 @@ const makeController = <T extends Layer>(
   id: string,
   type: LayerType,
   objects: Array<Cesium3DTileset | Entity>,
+  orderOfProperties: string[] = [],
 ) =>
   ({
     layer: {
@@ -74,7 +75,7 @@ const makeController = <T extends Layer>(
       type,
       isVisible: true,
       opacity: 1,
-      orderOfProperties: [],
+      orderOfProperties,
     },
     ownsSceneObject: (object: Cesium3DTileset | Entity) =>
       objects.includes(object),
@@ -82,11 +83,14 @@ const makeController = <T extends Layer>(
 
 const makeFeature = (
   tileset: Cesium3DTileset,
-  name: string,
+  nameOrProperties: string | Record<string, unknown>,
   vector: boolean,
 ) => {
   let color = Color.clone(Color.RED.withAlpha(0.6));
-  const properties: Record<string, string> = { Name: name };
+  const properties: Record<string, unknown> =
+    typeof nameOrProperties === 'string'
+      ? { Name: nameOrProperties }
+      : { ...nameOrProperties };
   const api = {
     getPropertyIds: () => Object.keys(properties),
     getProperty: (_id: number, key: string) => properties[key],
@@ -220,7 +224,7 @@ describe('layer scene picking', () => {
       customShader: { setUniform },
       isDestroyed: () => false,
     } as unknown as Cesium3DTileset;
-    const model = { content: { _tileset: tileset } };
+    const model = { content: { tileset: tileset } };
     const f = makeViewer([model]);
     const owned = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>('owner', LayerType.Tiles3d, [tileset]),
@@ -268,9 +272,7 @@ describe('layer scene picking', () => {
       },
     };
     const leafTile = { parent: { parent: ancestorTile } };
-    const { viewer } = makeViewer([
-      { content: { _tileset: tileset, tile: leafTile } },
-    ]);
+    const { viewer } = makeViewer([{ content: { tileset, tile: leafTile } }]);
     const picker = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>('top_omm', LayerType.Tiles3d, [tileset]),
       viewer,
@@ -325,12 +327,13 @@ describe('layer scene picking', () => {
   it.each(['geojson', 'earthquakes'] as const)(
     'keeps both %s entities with their owner and skips duplicate hits',
     async (format) => {
+      const propKey = format === 'geojson' ? 'Name' : 'EventLocationName';
       const front = new Entity({
-        properties: { Name: 'front feature' },
+        properties: { [propKey]: 'front feature' },
         polygon: { material: Color.BLUE },
       });
       const back = new Entity({
-        properties: { Name: 'back feature' },
+        properties: { [propKey]: 'back feature' },
         polygon: { material: Color.RED },
       });
       const f = makeViewer([
@@ -361,17 +364,11 @@ describe('layer scene picking', () => {
       ]);
       const [info] = infos;
       expect(info.layerId).toBe('owner');
-      expect(info.attributes.map((a) => a.value)).toEqual([
-        front.id,
-        'front feature',
-      ]);
+      expect(info.attributes.map((a) => a.value)).toEqual(['front feature']);
       info.destroy();
       f.drillPick.mockReturnValue([{ id: back, primitive: {} }]);
       const [nextInfo] = await picker.pick(data());
-      expect(nextInfo.attributes.map((a) => a.value)).toEqual([
-        back.id,
-        'back feature',
-      ]);
+      expect(nextInfo.attributes.map((a) => a.value)).toEqual(['back feature']);
       nextInfo.destroy();
     },
   );
@@ -505,5 +502,235 @@ describe('layer scene picking', () => {
       f.viewer,
     );
     expect(await picker.pick(data())).toEqual([]);
+  });
+
+  it.each([false, true])(
+    'filters and orders 3D Tiles feature attributes by orderOfProperties and tracks hidden attributes (vector=%s)',
+    async (vector) => {
+      const tileset = { isDestroyed: () => false } as Cesium3DTileset;
+      const feature = makeFeature(
+        tileset,
+        {
+          zebra: 'last',
+          depth: 0,
+          alpha: 'first',
+          empty: '',
+          extra: 'unlisted',
+        },
+        vector,
+      );
+      const { viewer } = makeViewer([feature]);
+
+      const filteredPicker = new LayerInfoPickerForTiles3d(
+        makeController<Tiles3dLayer>(
+          'boreholes',
+          LayerType.Tiles3d,
+          [tileset],
+          ['zebra', 'missing', 'depth', 'zebra'],
+        ),
+        viewer,
+      );
+      const [filtered] = await filteredPicker.pick(data());
+      expect(filtered.attributes.map((a) => a.value)).toEqual(['last', 0]);
+      expect(filtered.hiddenAttributes?.map((a) => a.value)).toEqual([
+        'first',
+        'unlisted',
+      ]);
+
+      const unfilteredPicker = new LayerInfoPickerForTiles3d(
+        makeController<Tiles3dLayer>('boreholes', LayerType.Tiles3d, [tileset]),
+        viewer,
+      );
+      const [unfiltered] = await unfilteredPicker.pick(data());
+      expect(unfiltered.attributes.map((a) => a.value)).toEqual([
+        'first',
+        0,
+        'unlisted',
+        'last',
+      ]);
+      expect(unfiltered.hiddenAttributes).toEqual([]);
+    },
+  );
+
+  it('shows the info card with empty attributes when orderOfProperties matches nothing on a 3D feature', async () => {
+    const tileset = { isDestroyed: () => false } as Cesium3DTileset;
+    const feature = makeFeature(tileset, { onlyProp: 'value' }, false);
+    const { viewer } = makeViewer([feature]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>(
+        'geomol',
+        LayerType.Tiles3d,
+        [tileset],
+        ['nonExistent'],
+      ),
+      viewer,
+    );
+
+    const [info] = await picker.pick(data());
+    expect(info.attributes).toEqual([]);
+    expect(info.hiddenAttributes?.map((a) => a.value)).toEqual(['value']);
+  });
+
+  it('filters tileset metadata attributes by orderOfProperties and tracks hidden attributes', async () => {
+    const properties: Record<string, unknown[]> = {
+      source: ['GeoMol'],
+      horizon_modelled: ['Top OMM'],
+      version: [2026],
+      oname: ['03-TOMM'],
+      geometry_name: ['03-TOMM'],
+    };
+    const tileset = {
+      metadata: {
+        getPropertyIds: () => Object.keys(properties),
+        getProperty: (id: string) => properties[id],
+      },
+      isDestroyed: () => false,
+    } as unknown as Cesium3DTileset;
+    const { viewer } = makeViewer([{ content: { tileset: tileset } }]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>(
+        'top_omm',
+        LayerType.Tiles3d,
+        [tileset],
+        ['horizon_modelled', 'version'],
+      ),
+      viewer,
+    );
+
+    const [info] = await picker.pick(data());
+    expect(info.attributes.map((a) => a.value)).toEqual(['Top OMM', 2026]);
+    // `oname` is excluded by PROPERTIES_TO_EXCLUDE; `geometry_name` and `source` are hidden.
+    expect(info.hiddenAttributes?.map((a) => a.value)).toEqual([
+      '03-TOMM',
+      'GeoMol',
+    ]);
+  });
+
+  it('filters scalar metadata from an ancestor tile by orderOfProperties', async () => {
+    const properties: Record<string, unknown> = {
+      Color: { x: 0.75, y: 0.75, z: 0.54, w: 1 },
+      chrono: 'Kaenozoikum',
+      geometry_name: '03-TOMM',
+      horizon_modelled: 'Top OMM',
+      id: 82667n,
+      kind: 'Festgestein',
+      model_feature: '',
+      oname: '03-TOMM',
+      source: 'GeoMol',
+      version: 2026,
+    };
+    const tileset = { isDestroyed: () => false } as unknown as Cesium3DTileset;
+    const ancestorTile = {
+      metadata: {
+        getPropertyIds: () => Object.keys(properties),
+        getProperty: (id: string) => properties[id],
+      },
+    };
+    const leafTile = { parent: { parent: ancestorTile } };
+    const { viewer } = makeViewer([
+      { content: { tileset: tileset, tile: leafTile } },
+    ]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>(
+        'top_omm',
+        LayerType.Tiles3d,
+        [tileset],
+        ['horizon_modelled', 'chrono', 'kind', 'source', 'version', 'id'],
+      ),
+      viewer,
+    );
+
+    const [info] = await picker.pick(data());
+    expect(info.attributes.map((a) => a.value)).toEqual([
+      'Top OMM',
+      'Kaenozoikum',
+      'Festgestein',
+      'GeoMol',
+      2026,
+      82667,
+    ]);
+    expect(info.hiddenAttributes?.map((a) => a.value)).toEqual(['03-TOMM']);
+  });
+
+  it('prefers content metadata over tile and tileset metadata', async () => {
+    const makeMetadata = (name: string) => ({
+      getPropertyIds: () => ['Name'],
+      getProperty: () => [name],
+    });
+    const tileset = {
+      metadata: makeMetadata('tileset'),
+      isDestroyed: () => false,
+    } as unknown as Cesium3DTileset;
+    const { viewer } = makeViewer([
+      {
+        content: {
+          tileset,
+          metadata: makeMetadata('content'),
+          tile: { metadata: makeMetadata('tile') },
+        },
+      },
+    ]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>('owner', LayerType.Tiles3d, [tileset]),
+      viewer,
+    );
+
+    const [info] = await picker.pick(data());
+    expect(info.attributes.map((a) => a.value)).toEqual(['content']);
+  });
+
+  it('returns no info for tileset hits without any metadata', async () => {
+    const tileset = { isDestroyed: () => false } as unknown as Cesium3DTileset;
+    const { viewer } = makeViewer([{ content: { tileset, tile: {} } }]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>('owner', LayerType.Tiles3d, [tileset]),
+      viewer,
+    );
+
+    expect(await picker.pick(data())).toEqual([]);
+  });
+
+  it('filters GeoJSON and Earthquakes entity attributes by orderOfProperties', async () => {
+    const entity = new Entity({
+      properties: {
+        Magnitude: '3.2 MLhc',
+        Time: '2026-01-01',
+        Extra: 'hidden-val',
+      },
+    });
+    const { viewer } = makeViewer([{ id: entity, primitive: {} }]);
+
+    const quakePicker = new LayerInfoPickerForEarthquakes(
+      makeController<EarthquakesLayer>('quakes', LayerType.Earthquakes, [
+        entity,
+      ]),
+      viewer,
+    );
+    const [quakeInfo] = await quakePicker.pick(data());
+    expect(quakeInfo.attributes).toEqual([
+      { key: 'Time', value: '2026-01-01' },
+      { key: 'Magnitude', value: '3.2 MLhc' },
+    ]);
+    expect(quakeInfo.hiddenAttributes).toEqual([
+      { key: 'Extra', value: 'hidden-val' },
+    ]);
+
+    const customQuakePicker = new LayerInfoPickerForEarthquakes(
+      makeController<EarthquakesLayer>(
+        'quakes',
+        LayerType.Earthquakes,
+        [entity],
+        ['Extra'],
+      ),
+      viewer,
+    );
+    const [customInfo] = await customQuakePicker.pick(data());
+    expect(customInfo.attributes).toEqual([
+      { key: 'Extra', value: 'hidden-val' },
+    ]);
+    expect(customInfo.hiddenAttributes).toEqual([
+      { key: 'Magnitude', value: '3.2 MLhc' },
+      { key: 'Time', value: '2026-01-01' },
+    ]);
   });
 });

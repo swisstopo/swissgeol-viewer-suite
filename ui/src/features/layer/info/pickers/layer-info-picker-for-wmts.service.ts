@@ -10,6 +10,7 @@ import {
   WMTS_CAPABILITIES_BY_SERVICE,
 } from 'src/constants';
 import { isLexicTermUrl } from 'src/features/lexic/lexic-url';
+import { partitionPropertyNames } from 'src/features/layer/info/pickers/order-of-properties';
 
 const DEFAULT_GEO_ADMIN_API_URL = 'https://api3.geo.admin.ch';
 const FEATURE_INFO_WIDTH = 101;
@@ -55,7 +56,13 @@ interface ServiceFeatureInfoResponse {
 type WmtsLayerForInfo = Pick<
   WmtsLayer,
   'id' | 'type' | 'serviceUrl' | 'source' | 'service'
->;
+> &
+  Partial<Pick<WmtsLayer, 'orderOfProperties'>>;
+
+export interface PartitionedAttributes {
+  attributes: LayerInfoAttribute[];
+  hiddenAttributes: LayerInfoAttribute[];
+}
 
 /**
  * Facade used by the WMTS picker.
@@ -70,7 +77,7 @@ export class LayerInfoPickerForWmtsService {
   private readonly geoAdminClient: GeoAdminWmtsInfoClient;
   private readonly externalClient: ExternalWmtsInfoClient;
 
-  constructor(layer: WmtsLayerForInfo) {
+  constructor(private readonly layer: WmtsLayerForInfo) {
     this.geoAdminClient = new GeoAdminWmtsInfoClient(layer);
     this.externalClient = new ExternalWmtsInfoClient(layer);
   }
@@ -100,12 +107,34 @@ export class LayerInfoPickerForWmtsService {
 
   mapFeaturePropertiesToAttributes(
     properties: Record<string, unknown> | null | undefined,
-  ): LayerInfoAttribute[] {
+  ): PartitionedAttributes {
     return this.externalClient.mapFeaturePropertiesToAttributes(properties);
   }
 
-  extractPopupAttributes(html: string): LayerInfoAttribute[] {
+  extractPopupAttributes(html: string): PartitionedAttributes {
     return this.geoAdminClient.extractPopupAttributes(html);
+  }
+
+  /**
+   * Resolves the attributes of a geo.admin identify result.
+   *
+   * Layers without `orderOfProperties` use the curated, localized `htmlPopup`.
+   * Layers with `orderOfProperties` use the raw identify properties instead,
+   * as popup labels are localized and can't be matched to property keys.
+   */
+  async fetchIdentifyAttributes(
+    result: IdentifyResult,
+    lang: string,
+  ): Promise<PartitionedAttributes> {
+    if (this.hasOrderOfProperties) {
+      return this.geoAdminClient.extractIdentifyAttributes(result, lang);
+    }
+    const html = await this.geoAdminClient.fetchHtmlPopup(result, lang);
+    return this.geoAdminClient.extractPopupAttributes(html);
+  }
+
+  private get hasOrderOfProperties(): boolean {
+    return (this.layer.orderOfProperties?.length ?? 0) > 0;
   }
 }
 
@@ -191,14 +220,14 @@ class GeoAdminWmtsInfoClient {
     return '';
   }
 
-  extractPopupAttributes(html: string): LayerInfoAttribute[] {
+  extractPopupAttributes(html: string): PartitionedAttributes {
     // htmlPopup returns an HTML table; we flatten it to key/value pairs for the info box.
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
     const rows = [...doc.querySelectorAll('.htmlpopup-content table tr')];
 
     let savedTitle: string | null = null;
-    return rows.reduce((attributes, row) => {
+    const allAttributes = rows.reduce((attributes, row) => {
       const [key, val, addition] = row.querySelectorAll('td');
       const keyValue = key.textContent?.trim();
 
@@ -227,6 +256,35 @@ class GeoAdminWmtsInfoClient {
       });
       return attributes;
     }, [] as LayerInfoAttribute[]);
+
+    return { attributes: allAttributes, hiddenAttributes: [] };
+  }
+
+  /**
+   * Maps the raw `identify` properties to attributes, filtered and ordered by
+   * the layer's `orderOfProperties`.
+   *
+   * Language-specific fields (e.g. `genese_de`, `genese_fr`) are collapsed into
+   * a single field (`genese`) holding the value for the current language.
+   */
+  extractIdentifyAttributes(
+    result: IdentifyResult,
+    lang: string,
+  ): PartitionedAttributes {
+    const properties = collapseLanguageFields(result.properties ?? {}, lang);
+    const { visible, hidden } = partitionPropertyNames(
+      Object.keys(properties),
+      this.layer.orderOfProperties,
+      { sortFallback: false },
+    );
+    const mapKey = (key: string): LayerInfoAttribute => ({
+      key: getTranslationKeyForLayerAttributeName(this.layer, key),
+      value: normalizeAttributeValue(properties[key]),
+    });
+    return {
+      attributes: visible.map(mapKey),
+      hiddenAttributes: hidden.map(mapKey),
+    };
   }
 
   private buildRestApiBaseUrls(): string[] {
@@ -368,16 +426,26 @@ class ExternalWmtsInfoClient {
 
   mapFeaturePropertiesToAttributes(
     properties: Record<string, unknown> | null | undefined,
-  ): LayerInfoAttribute[] {
+  ): PartitionedAttributes {
     // External payload keys/values are normalized for readability in the info box.
     if (properties == null) {
-      return [];
+      return { attributes: [], hiddenAttributes: [] };
     }
 
-    return Object.entries(properties).map(([key, rawValue]) => ({
+    const { visible, hidden } = partitionPropertyNames(
+      Object.keys(properties),
+      this.layer.orderOfProperties,
+      { sortFallback: false },
+    );
+    const mapKey = (key: string): LayerInfoAttribute => ({
       key: getTranslationKeyForLayerAttributeName(this.layer, key),
-      value: this.normalizeAttributeValue(rawValue),
-    }));
+      value: normalizeAttributeValue(properties[key]),
+    });
+
+    return {
+      attributes: visible.map(mapKey),
+      hiddenAttributes: hidden.map(mapKey),
+    };
   }
 
   private buildServiceFeatureInfoUrl(
@@ -455,50 +523,92 @@ class ExternalWmtsInfoClient {
       return null;
     }
   }
+}
 
-  private normalizeAttributeValue(value: unknown): LayerInfoAttribute['value'] {
-    if (typeof value === 'string') {
-      if (isLexicTermUrl(value)) {
-        return { type: 'lexic-term', termUrl: value };
-      }
-      if (URL_PATTERN.test(value)) {
-        return { url: value, name: 'Link' };
-      }
-      return value;
+const normalizeAttributeValue = (
+  value: unknown,
+): LayerInfoAttribute['value'] => {
+  if (typeof value === 'string') {
+    if (isLexicTermUrl(value)) {
+      return { type: 'lexic-term', termUrl: value };
+    }
+    if (URL_PATTERN.test(value)) {
+      return { url: value, name: 'Link' };
+    }
+    return value;
+  }
+
+  if (typeof value === 'number') {
+    return value;
+  }
+
+  if (typeof value === 'boolean') {
+    return String(value);
+  }
+
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  try {
+    return JSON.stringify(value);
+  } catch {
+    if (typeof value === 'object') {
+      return '[Unserializable object]';
     }
 
-    if (typeof value === 'number') {
-      return value;
+    if (typeof value === 'symbol') {
+      return value.description ? `Symbol(${value.description})` : 'Symbol';
     }
 
-    if (typeof value === 'boolean') {
-      return String(value);
+    if (typeof value === 'bigint') {
+      return value.toString();
     }
 
-    if (value === null || value === undefined) {
-      return '';
+    if (typeof value === 'function') {
+      return '[Function]';
     }
 
-    try {
-      return JSON.stringify(value);
-    } catch {
-      if (typeof value === 'object') {
-        return '[Unserializable object]';
-      }
+    return '[Unsupported value]';
+  }
+};
 
-      if (typeof value === 'symbol') {
-        return value.description ? `Symbol(${value.description})` : 'Symbol';
-      }
+const LANGUAGE_FIELD_PATTERN = /^(.+)_(de|fr|it|en|rm)$/;
+const INTERNAL_IDENTIFY_FIELD_PATTERN = /^bgdi_/;
 
-      if (typeof value === 'bigint') {
-        return value.toString();
-      }
-
-      if (typeof value === 'function') {
-        return '[Function]';
-      }
-
-      return '[Unsupported value]';
+const collapseLanguageFields = (
+  properties: Record<string, unknown>,
+  lang: string,
+): Record<string, unknown> => {
+  const languagesByBase = new Map<string, Set<string>>();
+  for (const key of Object.keys(properties)) {
+    const match = LANGUAGE_FIELD_PATTERN.exec(key);
+    if (match !== null) {
+      const languages = languagesByBase.get(match[1]) ?? new Set<string>();
+      languages.add(match[2]);
+      languagesByBase.set(match[1], languages);
     }
   }
-}
+
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (INTERNAL_IDENTIFY_FIELD_PATTERN.test(key)) {
+      continue;
+    }
+    const match = LANGUAGE_FIELD_PATTERN.exec(key);
+    // Only treat a suffix as a language when the field exists in multiple languages.
+    const languages =
+      match === null ? undefined : languagesByBase.get(match[1]);
+    if (match === null || languages === undefined || languages.size < 2) {
+      result[key] = value;
+      continue;
+    }
+    const [, base] = match;
+    if (base in result) {
+      continue;
+    }
+    const preferred = languages.has(lang) ? lang : 'de';
+    result[base] = properties[`${base}_${preferred}`];
+  }
+  return result;
+};

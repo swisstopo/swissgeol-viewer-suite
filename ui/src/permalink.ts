@@ -144,6 +144,14 @@ export function getZoomDebugParam(): boolean {
   return getURLSearchParams().has('zoomDebug');
 }
 
+export function getDebugLayerAttributesParam(): boolean {
+  const params = getURLSearchParams();
+  return (
+    params.has('debugLayerAttributes') &&
+    params.get('debugLayerAttributes') !== 'false'
+  );
+}
+
 export function syncStoredView(
   stored: string,
   skipParams: string[] = [
