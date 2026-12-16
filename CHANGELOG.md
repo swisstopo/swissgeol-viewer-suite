@@ -1,5 +1,11 @@
 # Changelog
 
+## [v1.17.1]
+
+### Fixed
+
+- Temporary workaround for lighting on layers without normals (shader implementation, to be removed when layers are fixed)
+
 ## [v1.17.0]
 
 ### Added
