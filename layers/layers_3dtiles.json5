@@ -115,6 +115,18 @@
       'cHSGBHObservationIsOpenBorehole',
       'cHSGBHObservationComment',
     ],
+    boreholes_deepwells_hydrotest: [
+      'name_1',
+      'cHSGBHObservationFromDepth',
+      'cHSGBHObservationToDepth',
+      'cHSGBHObservationQuantity',
+      'cHSGBHObservationConditions',
+      'cHSGBHObservationStartTime',
+      'cHSGBHObservationEndTime',
+      'cHSGBHObservationReliability',
+      'cHSGBHObservationIsOpenBorehole',
+      'cHSGBHObservationComment',
+    ],
     geomol_consolidated_rocks: [
       'horizon_modelled',
       'chrono',
@@ -305,7 +317,7 @@
         type: 'CesiumIon',
         asset_id: 6255393,
       },
-      order_of_properties: 'boreholes_deepwells_waterin', // << TODO: Change to hydrotest order of properties
+      order_of_properties: 'boreholes_deepwells_hydrotest',
     },
     // Boreholes 2021 - Public
     {
