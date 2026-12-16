@@ -623,24 +623,6 @@
         "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.png",
         "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Prealps_PR/PR3D_Legend.pdf"
       },
-      "sa3d_SAM_profiles_01": {
-        "title": "Subalpine Molasse 3D (SAM) - 3D geological model of the Swiss Alps",
-        "description": "The SAM 3D geological model is a harmonised representation of the principal lithostratigraphic and structural units of the Subalpine Molasse tectonic domain subsurface, developed within the swissALPS3D project as part of the National Geological Model (NGM) programme. The model includes reference profiles, fault surfaces, and lithostratigraphic horizons (geological boundaries). Its tectono-stratigraphic framework is based on the Tectonic Map of Switzerland (swisstopo, 2024). Surface data are harmonised from GeoCover vector data, GA25 maps, and published geological maps. In the subsurface, it integrates geological cross-sections, borehole data, and geophysical datasets of varying spatial density, combined through a consistent kinematic interpretation to ensure a coherent 3D geological model. Further details are provided in the associated model report and publications.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.pdf"
-      },
-      "sa3d_SAM_faults_01": {
-        "title": "Subalpine Molasse 3D (SAM) - 3D geological model of the Swiss Alps",
-        "description": "The SAM 3D geological model is a harmonised representation of the principal lithostratigraphic and structural units of the Subalpine Molasse tectonic domain subsurface, developed within the swissALPS3D project as part of the National Geological Model (NGM) programme. The model includes reference profiles, fault surfaces, and lithostratigraphic horizons (geological boundaries). Its tectono-stratigraphic framework is based on the Tectonic Map of Switzerland (swisstopo, 2024). Surface data are harmonised from GeoCover vector data, GA25 maps, and published geological maps. In the subsurface, it integrates geological cross-sections, borehole data, and geophysical datasets of varying spatial density, combined through a consistent kinematic interpretation to ensure a coherent 3D geological model. Further details are provided in the associated model report and publications.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.pdf"
-      },
-      "sa3d_SAM_thrust_faults_01": {
-        "title": "Molasse subalpine 3D (SAM) – Jalons 1 et 2 - modèle géologique 3D des Alpes suisses",
-        "description": "Le modèle géologique 3D SAM est une représentation harmonisée des principales unités lithostratigraphiques et structurales du sous-sol du domaine tectonique de la Molasse subalpine, développée dans le cadre du projet swissAlps3D au sein du programme National Geological Model (NGM). Le modèle comprend des profils de référence, des surfaces de faille et des horizons lithostratigraphiques (limites géologiques). Son cadre tectono-stratigraphique est basé sur la Carte tectonique de la Suisse (swisstopo, 2024). Les données de surface sont harmonisées à partir des données vectorielles GeoCover, des cartes GA25 et des cartes géologiques publiées. En profondeur, il intègre des coupes géologiques, des données de forage et des jeux de données géophysiques de densité spatiale variable, combinés par une interprétation cinématique cohérente afin de garantir un modèle géologique 3D cohérent. Des détails supplémentaires sont fournis dans le rapport du modèle associé et les publications.",
-        "legend_image_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.png",
-        "legend_link_url": "https://download.swissgeol.ch/docu-data/SwissAlps3D/Subalpine_Molasse_SAM/SAM3D_Legend.pdf"
-      },
       "rocklab_mont-terri_tunnel": {
         "title": "Laboratoire souterrain Mont Terri - Tunnel",
         "description": "Modèle 3D du tunnel du laboratoire souterrain du Mont Terri. Le projet Mont Terri est un projet de recherche international visant à caractériser, sur les plans hydrogéologique, géochimique et géotechnique, une formation argileuse (argile d’Opalinus).",

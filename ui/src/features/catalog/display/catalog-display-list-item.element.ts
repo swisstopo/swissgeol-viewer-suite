@@ -20,6 +20,7 @@ import {
   Layer,
   LayerType,
   Tiles3dLayerController,
+  TRANSPARENT_BACKGROUND,
 } from 'src/features/layer';
 import { css, html } from 'lit';
 import { Id } from 'src/models/id.model';
@@ -91,6 +92,14 @@ export class CatalogDisplayListItem extends CoreElement {
     );
   }
 
+  private get isOpacityHidden(): boolean {
+    return (
+      this.layer != null &&
+      isBackgroundLayer(this.layer) &&
+      this.layer.activeVariantId === TRANSPARENT_BACKGROUND.id
+    );
+  }
+
   private get isOpacityDisabled(): boolean {
     return (
       this.layer == null ||
@@ -123,7 +132,10 @@ export class CatalogDisplayListItem extends CoreElement {
     } else {
       this.removeAttribute('visible');
     }
-    if (this.isSuppressedByBasemap && this.isOpacityActive) {
+    if (
+      (this.isSuppressedByBasemap || this.isOpacityHidden) &&
+      this.isOpacityActive
+    ) {
       this.isOpacityActive = false;
       this.classList.remove('has-active-opacity');
     }
@@ -228,7 +240,7 @@ export class CatalogDisplayListItem extends CoreElement {
   };
 
   private readonly toggleOpacityActive = (): void => {
-    if (this.isOpacityDisabled) {
+    if (this.isOpacityDisabled || this.isOpacityHidden) {
       return;
     }
     this.isBackgroundActive = false;
@@ -422,32 +434,37 @@ export class CatalogDisplayListItem extends CoreElement {
               </ngm-core-button>
             `,
           )}
-          <span
-            class="opacity-control ${classMap({
-              'disabled-control': this.isOpacityDisabled,
-            })}"
-          >
-            <ngm-core-button
-              transparent
-              variant="secondary"
-              shape="chip"
-              class="opacity-toggle"
-              ?active="${this.isOpacityActive}"
-              ?disabled="${this.isOpacityDisabled}"
-              data-cy="opacity"
-              @click="${this.toggleOpacityActive}"
-            >
-              ${Math.round(this.layer.opacity * 100)}%
-            </ngm-core-button>
-            ${when(
-              this.isOpacityDisabled,
-              () => html`<span class="disabled-hit"></span>`,
-            )}
-          </span>
-          <ngm-core-tooltip
-            class="opacity-tip"
-            .content="${i18next.t(this.opacityTooltipKey)}"
-          ></ngm-core-tooltip>
+          ${when(
+            !this.isOpacityHidden,
+            () => html`
+              <span
+                class="opacity-control ${classMap({
+                  'disabled-control': this.isOpacityDisabled,
+                })}"
+              >
+                <ngm-core-button
+                  transparent
+                  variant="secondary"
+                  shape="chip"
+                  class="opacity-toggle"
+                  ?active="${this.isOpacityActive}"
+                  ?disabled="${this.isOpacityDisabled}"
+                  data-cy="opacity"
+                  @click="${this.toggleOpacityActive}"
+                >
+                  ${Math.round(this.layer.opacity * 100)}%
+                </ngm-core-button>
+                ${when(
+                  this.isOpacityDisabled,
+                  () => html`<span class="disabled-hit"></span>`,
+                )}
+              </span>
+              <ngm-core-tooltip
+                class="opacity-tip"
+                .content="${i18next.t(this.opacityTooltipKey)}"
+              ></ngm-core-tooltip>
+            `,
+          )}
           ${when(
             this.supportsSliceSelection,
             () => html`
@@ -468,7 +485,7 @@ export class CatalogDisplayListItem extends CoreElement {
           ${when(!isBackgroundLayer(this.layer), this.renderActions)}
         </div>
       </div>
-      ${when(this.isOpacityActive, this.renderOpacity)}
+      ${when(this.isOpacityActive && !this.isOpacityHidden, this.renderOpacity)}
       ${when(this.isBackgroundActive, this.renderBackground)}
     `;
   };

@@ -61,7 +61,7 @@ const WATERS_BACKGROUND: BackgroundLayerVariant = {
   isTransparent: true,
 };
 
-const TRANSPARENT_BACKGROUND: BackgroundLayerVariant = {
+export const TRANSPARENT_BACKGROUND: BackgroundLayerVariant = {
   id: makeId('transparent'),
   children: [],
   isTransparent: true,
@@ -75,12 +75,13 @@ const LAYERS = [
 ].map(Object.freeze) as BackgroundLayerVariant[];
 
 export const DEFAULT_BACKGROUND_VARIANT = GREY_BACKGROUND;
+export const DEFAULT_BACKGROUND_OPACITY = 0.5;
 
 export const BACKGROUND_LAYER: BackgroundLayer = {
   type: 'Background' as const,
   id: makeId('background'),
   label: null,
-  opacity: 1,
+  opacity: DEFAULT_BACKGROUND_OPACITY,
   canUpdateOpacity: true,
   isVisible: false,
   geocatId: null,
