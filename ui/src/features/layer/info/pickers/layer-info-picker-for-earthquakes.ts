@@ -6,6 +6,8 @@ const DEFAULT_EARTHQUAKE_ORDER_OF_PROPERTIES = [
   'Magnitude',
   'Depthkm',
   'EventLocationName',
+  'Latitude',
+  'Longitude',
   'Details',
 ];
 

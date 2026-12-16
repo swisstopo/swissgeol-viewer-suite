@@ -224,7 +224,7 @@ describe('layer scene picking', () => {
       customShader: { setUniform },
       isDestroyed: () => false,
     } as unknown as Cesium3DTileset;
-    const model = { content: { _tileset: tileset } };
+    const model = { content: { tileset: tileset } };
     const f = makeViewer([model]);
     const owned = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>('owner', LayerType.Tiles3d, [tileset]),
@@ -273,7 +273,7 @@ describe('layer scene picking', () => {
     };
     const leafTile = { parent: { parent: ancestorTile } };
     const { viewer } = makeViewer([
-      { content: { _tileset: tileset, tile: leafTile } },
+      { content: { tileset, tile: leafTile } },
     ]);
     const picker = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>('top_omm', LayerType.Tiles3d, [tileset]),
@@ -366,17 +366,11 @@ describe('layer scene picking', () => {
       ]);
       const [info] = infos;
       expect(info.layerId).toBe('owner');
-      expect(info.attributes.map((a) => a.value)).toEqual([
-        front.id,
-        'front feature',
-      ]);
+      expect(info.attributes.map((a) => a.value)).toEqual(['front feature']);
       info.destroy();
       f.drillPick.mockReturnValue([{ id: back, primitive: {} }]);
       const [nextInfo] = await picker.pick(data());
-      expect(nextInfo.attributes.map((a) => a.value)).toEqual([
-        back.id,
-        'back feature',
-      ]);
+      expect(nextInfo.attributes.map((a) => a.value)).toEqual(['back feature']);
       nextInfo.destroy();
     },
   );
@@ -594,7 +588,7 @@ describe('layer scene picking', () => {
       },
       isDestroyed: () => false,
     } as unknown as Cesium3DTileset;
-    const { viewer } = makeViewer([{ content: { _tileset: tileset } }]);
+    const { viewer } = makeViewer([{ content: { tileset: tileset } }]);
     const picker = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>(
         'top_omm',
@@ -636,7 +630,7 @@ describe('layer scene picking', () => {
     };
     const leafTile = { parent: { parent: ancestorTile } };
     const { viewer } = makeViewer([
-      { content: { _tileset: tileset, tile: leafTile } },
+      { content: { tileset: tileset, tile: leafTile } },
     ]);
     const picker = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>(
@@ -660,7 +654,45 @@ describe('layer scene picking', () => {
     expect(info.hiddenAttributes?.map((a) => a.value)).toEqual(['03-TOMM']);
   });
 
-  it('keeps entity id and filters GeoJSON and Earthquakes entity attributes by orderOfProperties', async () => {
+  it('prefers content metadata over tile and tileset metadata', async () => {
+    const makeMetadata = (name: string) => ({
+      getPropertyIds: () => ['Name'],
+      getProperty: () => [name],
+    });
+    const tileset = {
+      metadata: makeMetadata('tileset'),
+      isDestroyed: () => false,
+    } as unknown as Cesium3DTileset;
+    const { viewer } = makeViewer([
+      {
+        content: {
+          tileset,
+          metadata: makeMetadata('content'),
+          tile: { metadata: makeMetadata('tile') },
+        },
+      },
+    ]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>('owner', LayerType.Tiles3d, [tileset]),
+      viewer,
+    );
+
+    const [info] = await picker.pick(data());
+    expect(info.attributes.map((a) => a.value)).toEqual(['content']);
+  });
+
+  it('returns no info for tileset hits without any metadata', async () => {
+    const tileset = { isDestroyed: () => false } as unknown as Cesium3DTileset;
+    const { viewer } = makeViewer([{ content: { tileset, tile: {} } }]);
+    const picker = new LayerInfoPickerForTiles3d(
+      makeController<Tiles3dLayer>('owner', LayerType.Tiles3d, [tileset]),
+      viewer,
+    );
+
+    expect(await picker.pick(data())).toEqual([]);
+  });
+
+  it('filters GeoJSON and Earthquakes entity attributes by orderOfProperties', async () => {
     const entity = new Entity({
       properties: {
         Magnitude: '3.2 MLhc',
@@ -678,7 +710,6 @@ describe('layer scene picking', () => {
     );
     const [quakeInfo] = await quakePicker.pick(data());
     expect(quakeInfo.attributes).toEqual([
-      { key: 'id', value: entity.id },
       { key: 'Time', value: '2026-01-01' },
       { key: 'Magnitude', value: '3.2 MLhc' },
     ]);
@@ -697,7 +728,6 @@ describe('layer scene picking', () => {
     );
     const [customInfo] = await customQuakePicker.pick(data());
     expect(customInfo.attributes).toEqual([
-      { key: 'id', value: entity.id },
       { key: 'Extra', value: 'hidden-val' },
     ]);
     expect(customInfo.hiddenAttributes).toEqual([

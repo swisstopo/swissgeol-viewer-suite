@@ -7,6 +7,8 @@ import { LayerInfo, LayerInfoAttribute } from '../layer-info.model';
 import {
   BoundingSphere,
   Cartesian3,
+  Cesium3DTile,
+  Cesium3DTileContent,
   Cesium3DTileFeature,
   Cesium3DTileset,
   Color,
@@ -83,35 +85,42 @@ interface TilesetMetadataLike {
   getProperty(id: string): unknown;
 }
 
-interface TileLike {
-  metadata?: TilesetMetadataLike;
-  parent?: TileLike;
-}
+/**
+ * Reads the `metadata` of a tile content, tile or tileset.
+ * Cesium (checked with 1.148) implements these getters, but marks them as
+ * private/experimental (3D Tiles 1.1 metadata), so they are missing from its typings.
+ */
+const readExperimentalMetadata = (
+  source: Cesium3DTileContent | Cesium3DTile | Cesium3DTileset | undefined,
+): TilesetMetadataLike | undefined => {
+  const metadata = (source as { metadata?: unknown } | undefined)?.metadata;
+  return metadata != null &&
+    typeof (metadata as TilesetMetadataLike).getPropertyIds === 'function'
+    ? (metadata as TilesetMetadataLike)
+    : undefined;
+};
 
-interface TileContentLike {
-  _tileset?: Cesium3DTileset;
-  tileset?: Cesium3DTileset;
-  _tile?: TileLike;
-  tile?: TileLike;
-  metadata?: TilesetMetadataLike;
-}
-
+/**
+ * Finds the most specific metadata for a picked tile content:
+ * content metadata, then tile metadata (walking up the tile tree), then tileset metadata.
+ */
 const findTilesetMetadata = (
-  content: TileContentLike | undefined,
+  content: Cesium3DTileContent | undefined,
   tileset: Cesium3DTileset,
 ): TilesetMetadataLike | undefined => {
-  if (content?.metadata != null) {
-    return content.metadata;
+  const contentMetadata = readExperimentalMetadata(content);
+  if (contentMetadata !== undefined) {
+    return contentMetadata;
   }
-  let tile = content?.tile ?? content?._tile;
+  let tile: Cesium3DTile | undefined = content?.tile;
   while (tile != null) {
-    if (tile.metadata != null) {
-      return tile.metadata;
+    const tileMetadata = readExperimentalMetadata(tile);
+    if (tileMetadata !== undefined) {
+      return tileMetadata;
     }
     tile = tile.parent;
   }
-  return (tileset as Cesium3DTileset & { metadata?: TilesetMetadataLike })
-    .metadata;
+  return readExperimentalMetadata(tileset);
 };
 
 export abstract class LayerInfoDrillPicker<
@@ -149,8 +158,8 @@ export abstract class LayerInfoDrillPicker<
         hit instanceof Cesium3DTileFeature || isVectorTileFeature(hit)
           ? hit
           : undefined;
-      const content = (hit as { content?: TileContentLike }).content;
-      const tileset = feature?.tileset ?? content?.tileset ?? content?._tileset;
+      const content = (hit as { content?: Cesium3DTileContent }).content;
+      const tileset = feature?.tileset ?? content?.tileset;
       const entity =
         'id' in hit && hit.id instanceof Entity && 'primitive' in hit
           ? hit.id
@@ -172,7 +181,7 @@ export abstract class LayerInfoDrillPicker<
         infos = this.pickFeature(pick, feature, sceneOrder);
       } else if (tileset !== undefined) {
         const metadata = findTilesetMetadata(content, tileset);
-        if (metadata !== undefined || 'metadata' in tileset) {
+        if (metadata !== undefined) {
           infos = this.pickFeatureForNewTileset(
             pick,
             tileset,
@@ -629,7 +638,7 @@ const extractEntityAttributes = (
   };
 
   return {
-    attributes: [{ key: 'id', value: entity.id }, ...collect(visible)],
+    attributes: collect(visible),
     hiddenAttributes: collect(hidden),
   };
 };
@@ -677,14 +686,14 @@ const extractTilesetAttributes = (
     for (const propertyName of names) {
       const value = properties[propertyName];
       if (
-        (typeof value === 'number' ||
-          (typeof value === 'string' && value.length > 0) ||
-          typeof value === 'boolean') &&
+        (typeof value === 'number' || typeof value === 'boolean' || !!value) &&
         (!excludeInternals || !PROPERTIES_TO_EXCLUDE.has(propertyName))
       ) {
         result.push({
           key: getTranslationKeyForLayerAttributeName(layer, propertyName),
-          value: typeof value === 'boolean' ? String(value) : value,
+          value: (typeof value === 'boolean'
+            ? String(value)
+            : value) as LayerInfoAttribute['value'],
         });
       }
     }
