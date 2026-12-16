@@ -144,11 +144,11 @@ export function getZoomDebugParam(): boolean {
   return getURLSearchParams().has('zoomDebug');
 }
 
-export function getShowHiddenPropertiesParam(): boolean {
+export function getDebugLayerAttributesParam(): boolean {
   const params = getURLSearchParams();
   return (
-    params.has('showHiddenProperties') &&
-    params.get('showHiddenProperties') !== 'false'
+    params.has('debugLayerAttributes') &&
+    params.get('debugLayerAttributes') !== 'false'
   );
 }
 

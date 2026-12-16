@@ -4,6 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Layer, LayerType } from 'src/features/layer/models/layer.model';
 import { makeId } from 'src/models/id.model';
+import { makeTranslationKey } from 'src/models/translation-key.model';
 import { LayerInfo } from './layer-info.model';
 import { LayerInfoItem } from './layer-info-item.element';
 import type { LayerService } from '../layer.service';
@@ -109,8 +110,8 @@ describe('LayerInfoItem hidden properties dropdown', () => {
     ]);
   });
 
-  it('does not show the dropdown with ?showHiddenProperties when there are no hidden attributes', async () => {
-    window.history.replaceState(null, '', '/?showHiddenProperties');
+  it('does not show the dropdown with ?debugLayerAttributes when there are no hidden attributes', async () => {
+    window.history.replaceState(null, '', '/?debugLayerAttributes');
     const { root } = await mount(
       makeInfo([{ key: 'Name', value: 'Well 1' }], []),
     );
@@ -119,8 +120,8 @@ describe('LayerInfoItem hidden properties dropdown', () => {
     expect(root.querySelector('.hidden-attributes-toggle')).toBeNull();
   });
 
-  it('shows a collapsed dropdown with ?showHiddenProperties when hidden attributes exist and expands on click', async () => {
-    window.history.replaceState(null, '', '/?showHiddenProperties');
+  it('shows a collapsed dropdown with ?debugLayerAttributes when hidden attributes exist and expands on click', async () => {
+    window.history.replaceState(null, '', '/?debugLayerAttributes');
     const { item, root } = await mount(
       makeInfo(
         [{ key: 'Name', value: 'Well 1' }],
@@ -165,5 +166,50 @@ describe('LayerInfoItem hidden properties dropdown', () => {
     )!;
     expect(nextToggle.getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('.hidden-attributes .attributes')).toBeNull();
+  });
+});
+
+describe('LayerInfoItem raw attribute keys', () => {
+  const translatedAttributes: LayerInfo['attributes'] = [
+    {
+      key: makeTranslationKey(
+        'layers:properties.top_omm.horizon_modelled',
+        'layers:properties.Tiles3d.horizon_modelled',
+        'layers:properties.horizon_modelled',
+      ),
+      value: 'Top OMM',
+    },
+    { key: 'Name', value: 'Well 1' },
+  ];
+
+  beforeAll(() => {
+    i18next.addResource(
+      'en',
+      'layers',
+      'properties.horizon_modelled',
+      'Horizon',
+    );
+  });
+
+  const rawKeys = (root: ShadowRoot) =>
+    [...root.querySelectorAll('.attribute-names .raw-key')].map((el) =>
+      el.textContent?.trim(),
+    );
+
+  it('does not show raw keys by default', async () => {
+    const { root } = await mount(makeInfo(translatedAttributes));
+
+    expect(rawKeys(root)).toEqual([]);
+    expect(root.querySelector('.attribute-names')?.textContent).toContain(
+      'Horizon',
+    );
+  });
+
+  it('shows the raw key below translated labels with ?debugLayerAttributes', async () => {
+    window.history.replaceState(null, '', '/?debugLayerAttributes');
+    const { root } = await mount(makeInfo(translatedAttributes));
+
+    // `Name` has no translation, so its label already is the raw key.
+    expect(rawKeys(root)).toEqual(['horizon_modelled']);
   });
 });

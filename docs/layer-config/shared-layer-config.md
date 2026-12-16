@@ -69,7 +69,7 @@ independent of their layer type.
   // The properties to display in the object info when picking this layer, in the given order.
   // When omitted or empty, all properties are displayed in default order.
   // When non-empty, only the listed properties are displayed in the given order
-  // (remaining properties can be inspected via the `?showHiddenProperties` debug URL parameter).
+  // (raw keys and remaining properties can be inspected via the `?debugLayerAttributes` debug URL parameter).
   // Can also be a string referencing a shared top-level `order_of_properties` entry.
   //
   // For geo.admin WMTS layers, setting this switches the object info from geo.admin's

@@ -20,7 +20,7 @@ import {
   LayerService,
 } from 'src/features/layer';
 import { isLexicTermUrl } from 'src/features/lexic/lexic-url';
-import { getShowHiddenPropertiesParam } from 'src/permalink';
+import { getDebugLayerAttributesParam } from 'src/permalink';
 
 const numberFormat = new Intl.NumberFormat('de-CH', {
   maximumFractionDigits: 20,
@@ -33,6 +33,19 @@ const ungroupedNumberFormat = new Intl.NumberFormat('de-CH', {
 
 const UNGROUPED_NUMBER_KEY_PATTERN = /(?:^|_)(?:id|year|version)$/i;
 const CAMEL_CASE_UNGROUPED_KEY_PATTERN = /[a-z](?:Id|Year|Version)$/;
+
+const ATTRIBUTE_TRANSLATION_PREFIX = 'layers:properties.';
+
+/**
+ * Returns the attribute's raw key as used in `order_of_properties`.
+ * Translation keys are reduced to their most generic variant (`layers:properties.<key>`).
+ */
+const getRawAttributeKey = (key: string | TranslationKey): string => {
+  const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
+  return raw.startsWith(ATTRIBUTE_TRANSLATION_PREFIX)
+    ? raw.slice(ATTRIBUTE_TRANSLATION_PREFIX.length)
+    : raw;
+};
 
 const shouldDisableNumberGrouping = (key: string | TranslationKey): boolean => {
   const raw = Array.isArray(key) ? (key[key.length - 1] ?? '') : key;
@@ -173,7 +186,8 @@ export class LayerInfoItem extends CoreElement {
       ...(this.featureAttributes ?? this.info.attributes),
       ...this.makeCustomAttributes(),
     ];
-    const rawHiddenAttributes = getShowHiddenPropertiesParam()
+    const isDebug = getDebugLayerAttributesParam();
+    const rawHiddenAttributes = isDebug
       ? (this.hiddenAttributes ?? this.info.hiddenAttributes ?? [])
       : [];
     const isLexic = this.hasLexicService(this.layer);
@@ -194,7 +208,7 @@ export class LayerInfoItem extends CoreElement {
         </sgc-button>
         ${
           visibleAttributes.length > 0
-            ? this.renderAttributeTable(visibleAttributes)
+            ? this.renderAttributeTable(visibleAttributes, isDebug)
             : nothing
         }
         ${
@@ -216,7 +230,10 @@ export class LayerInfoItem extends CoreElement {
                   </button>
                   ${
                     this.isHiddenExpanded
-                      ? this.renderAttributeTable(visibleHiddenAttributes)
+                      ? this.renderAttributeTable(
+                          visibleHiddenAttributes,
+                          isDebug,
+                        )
                       : nothing
                   }
                 </div>
@@ -227,16 +244,28 @@ export class LayerInfoItem extends CoreElement {
     `;
   };
 
-  private renderAttributeTable(attributes: readonly LayerInfoAttribute[]) {
+  private renderAttributeTable(
+    attributes: readonly LayerInfoAttribute[],
+    isDebug: boolean,
+  ) {
     return html`
-      <div class="attributes">
+      <div class="attributes ${isDebug ? 'is-debug' : ''}">
         <ul class="attribute-names">
           ${repeat(
             attributes,
             (it, index) => `${index}-${String(it.key)}`,
             (it) => {
               const translatedKey = translate(it.key);
-              return html` <li title="${translatedKey}">${translatedKey}</li>`;
+              const rawKey = isDebug ? getRawAttributeKey(it.key) : null;
+              if (rawKey === null || rawKey === translatedKey) {
+                return html` <li title="${translatedKey}">
+                  ${translatedKey}
+                </li>`;
+              }
+              return html` <li title="${translatedKey} (${rawKey})">
+                <span class="label">${translatedKey}</span>
+                <span class="raw-key">${rawKey}</span>
+              </li>`;
             },
           )}
         </ul>
@@ -380,6 +409,33 @@ export class LayerInfoItem extends CoreElement {
 
     .attributes > ul.attribute-values > li {
       padding-left: 16px;
+    }
+
+    /* In debug mode, all rows get the same height so names and values stay aligned. */
+    .attributes.is-debug > ul > li {
+      min-height: 56px;
+    }
+
+    .attributes.is-debug > ul.attribute-names > li {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .attributes.is-debug .label,
+    .attributes.is-debug .raw-key {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attributes .raw-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: normal;
+      color: var(--sgc-color-text--disabled, #6b7280);
+      user-select: all;
     }
 
     .hidden-attributes {
