@@ -800,6 +800,35 @@ export class Tiles3dLayerController extends BaseLayerController<Tiles3dLayer> {
             if (u_isPartiallyTransparent && isWhite(material.baseColor.rgb)) {
               discard;
             }
+
+            // Fallback lighting for 3D Tiles meshes exported without vertex NORMALs.
+            // Without HAS_NORMALS, Cesium forces LightingModel.UNLIT; derive flat face
+            // normals from eye-space derivatives and apply directional + ambient lighting.
+            #ifndef HAS_NORMALS
+              vec3 dPosX = dFdx(fsInput.attributes.positionEC);
+              vec3 dPosY = dFdy(fsInput.attributes.positionEC);
+              vec3 crossProd = cross(dPosX, dPosY);
+              if (dot(crossProd, crossProd) > 0.0) {
+                vec3 viewDirection = -normalize(fsInput.attributes.positionEC);
+                vec3 normalEC = normalize(crossProd);
+                if (dot(normalEC, viewDirection) < 0.0) {
+                  normalEC = -normalEC;
+                }
+                vec3 lightDirection = normalize(czm_lightDirectionEC);
+                vec3 directColor = czm_lightColorHdr * czm_pbrLighting(
+                  viewDirection,
+                  normalEC,
+                  lightDirection,
+                  material
+                );
+                vec3 ambientColor = material.diffuse * 0.25;
+                vec3 litColor = directColor + ambientColor + material.emissive;
+                #ifndef HDR
+                  litColor = czm_pbrNeutralTonemapping(litColor);
+                #endif
+                material.diffuse = litColor;
+              }
+            #endif
           }
         `,
       uniforms: {
