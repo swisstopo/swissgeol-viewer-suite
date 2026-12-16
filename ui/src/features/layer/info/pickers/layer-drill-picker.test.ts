@@ -272,9 +272,7 @@ describe('layer scene picking', () => {
       },
     };
     const leafTile = { parent: { parent: ancestorTile } };
-    const { viewer } = makeViewer([
-      { content: { tileset, tile: leafTile } },
-    ]);
+    const { viewer } = makeViewer([{ content: { tileset, tile: leafTile } }]);
     const picker = new LayerInfoPickerForTiles3d(
       makeController<Tiles3dLayer>('top_omm', LayerType.Tiles3d, [tileset]),
       viewer,
