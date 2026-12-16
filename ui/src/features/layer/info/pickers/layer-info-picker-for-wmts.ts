@@ -136,9 +136,8 @@ export class LayerInfoPickerForWmts implements LayerInfoPicker {
     symbolToleranceMeters: number,
   ): Promise<LayerInfoForWmts> {
     const lang = i18next.language;
-    const html = await this.service.fetchHtmlPopup(result, lang);
     const { attributes, hiddenAttributes } =
-      this.service.extractPopupAttributes(html);
+      await this.service.fetchIdentifyAttributes(result, lang);
     return new LayerInfoForWmts(this.viewer, this.highlights, {
       createHighlight: () => this.createEntitiesForGeometry(geometry),
       title: `layers:layers.${this.controller.layer.id}`,
@@ -340,9 +339,8 @@ class LayerInfoForWmts implements LayerInfo {
       return;
     }
     try {
-      const html = await this.service.fetchHtmlPopup(this.identifyResult, lang);
       const { attributes, hiddenAttributes } =
-        this.service.extractPopupAttributes(html);
+        await this.service.fetchIdentifyAttributes(this.identifyResult, lang);
       this.attributes = attributes;
       this.hiddenAttributes = hiddenAttributes;
     } catch (error) {

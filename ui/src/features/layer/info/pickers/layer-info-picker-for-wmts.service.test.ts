@@ -60,23 +60,88 @@ describe('LayerInfoPickerForWmtsService orderOfProperties', () => {
     expect(result.hiddenAttributes).toEqual([]);
   });
 
-  it('filters and orders htmlPopup attributes and tracks hidden attributes', () => {
-    const html = `
-      <div class="htmlpopup-content">
-        <table>
-          <tr><td>Alpha</td><td>1</td></tr>
-          <tr><td>Beta</td><td>2</td></tr>
-          <tr><td>Gamma</td><td>3</td></tr>
-        </table>
-      </div>
-    `;
-    const service = createService(['Gamma', 'Alpha']);
-    const result = service.extractPopupAttributes(html);
+  const popupHtml = `
+    <div class="htmlpopup-content">
+      <table>
+        <tr><td>Alpha</td><td>1</td></tr>
+        <tr><td>Beta</td><td>2</td></tr>
+      </table>
+    </div>
+  `;
+
+  it('returns all htmlPopup rows unfiltered', () => {
+    const result = createService(['Beta']).extractPopupAttributes(popupHtml);
 
     expect(result.attributes).toEqual([
-      { key: 'Gamma', value: '3' },
       { key: 'Alpha', value: '1' },
+      { key: 'Beta', value: '2' },
     ]);
-    expect(result.hiddenAttributes).toEqual([{ key: 'Beta', value: '2' }]);
+    expect(result.hiddenAttributes).toEqual([]);
+  });
+
+  it('uses the htmlPopup for identify results when orderOfProperties is empty', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(popupHtml));
+
+    const result = await createService([]).fetchIdentifyAttributes(
+      { layerBodId: 'test_wmts', featureId: 1, properties: { alpha: 1 } },
+      'de',
+    );
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/htmlPopup');
+    expect(result.attributes).toEqual([
+      { key: 'Alpha', value: '1' },
+      { key: 'Beta', value: '2' },
+    ]);
+    fetchMock.mockRestore();
+  });
+
+  it('uses identify properties filtered by orderOfProperties without fetching the htmlPopup', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+
+    const result = await createService([
+      'genese',
+      'rhob_m',
+    ]).fetchIdentifyAttributes(
+      {
+        layerBodId: 'test_wmts',
+        featureId: 1,
+        properties: {
+          rhob_m: 2578,
+          genese_de: 'Sedimentgesteine',
+          genese_fr: 'Roches sédimentaires',
+          name_it: 'only-one-language',
+          bgdi_tooltip_color: '#fff',
+          label: 'Mergel',
+        },
+      },
+      'fr',
+    );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.attributes).toEqual([
+      { key: 'genese', value: 'Roches sédimentaires' },
+      { key: 'rhob_m', value: 2578 },
+    ]);
+    expect(result.hiddenAttributes).toEqual([
+      { key: 'name_it', value: 'only-one-language' },
+      { key: 'label', value: 'Mergel' },
+    ]);
+    fetchMock.mockRestore();
+  });
+
+  it('falls back to German for language fields missing the current language', async () => {
+    const result = await createService(['genese']).fetchIdentifyAttributes(
+      {
+        layerBodId: 'test_wmts',
+        featureId: 1,
+        properties: { genese_de: 'Sediment', genese_fr: 'Sédiment' },
+      },
+      'en',
+    );
+
+    expect(result.attributes).toEqual([{ key: 'genese', value: 'Sediment' }]);
   });
 });

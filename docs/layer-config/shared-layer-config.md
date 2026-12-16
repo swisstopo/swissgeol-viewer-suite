@@ -72,6 +72,11 @@ independent of their layer type.
   // (remaining properties can be inspected via the `?showHiddenProperties` debug URL parameter).
   // Can also be a string referencing a shared top-level `order_of_properties` entry.
   //
+  // For geo.admin WMTS layers, setting this switches the object info from geo.admin's
+  // translated popup to the raw feature properties. Labels are then translated via
+  // `layers:properties.<layer_id>.<property>` in `ui/locales/layers/*`. Language-specific
+  // fields (e.g. `genese_de`, `genese_fr`) are merged into one property (`genese`).
+  //
   // @type string[] | string
   // @default []
   order_of_properties: [],

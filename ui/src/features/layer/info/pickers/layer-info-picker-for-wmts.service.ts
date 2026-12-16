@@ -77,7 +77,7 @@ export class LayerInfoPickerForWmtsService {
   private readonly geoAdminClient: GeoAdminWmtsInfoClient;
   private readonly externalClient: ExternalWmtsInfoClient;
 
-  constructor(layer: WmtsLayerForInfo) {
+  constructor(private readonly layer: WmtsLayerForInfo) {
     this.geoAdminClient = new GeoAdminWmtsInfoClient(layer);
     this.externalClient = new ExternalWmtsInfoClient(layer);
   }
@@ -113,6 +113,28 @@ export class LayerInfoPickerForWmtsService {
 
   extractPopupAttributes(html: string): PartitionedAttributes {
     return this.geoAdminClient.extractPopupAttributes(html);
+  }
+
+  /**
+   * Resolves the attributes of a geo.admin identify result.
+   *
+   * Layers without `orderOfProperties` use the curated, localized `htmlPopup`.
+   * Layers with `orderOfProperties` use the raw identify properties instead,
+   * as popup labels are localized and can't be matched to property keys.
+   */
+  async fetchIdentifyAttributes(
+    result: IdentifyResult,
+    lang: string,
+  ): Promise<PartitionedAttributes> {
+    if (this.hasOrderOfProperties) {
+      return this.geoAdminClient.extractIdentifyAttributes(result, lang);
+    }
+    const html = await this.geoAdminClient.fetchHtmlPopup(result, lang);
+    return this.geoAdminClient.extractPopupAttributes(html);
+  }
+
+  private get hasOrderOfProperties(): boolean {
+    return (this.layer.orderOfProperties?.length ?? 0) > 0;
   }
 }
 
@@ -235,38 +257,34 @@ class GeoAdminWmtsInfoClient {
       return attributes;
     }, [] as LayerInfoAttribute[]);
 
-    const orderOfProperties = this.layer.orderOfProperties ?? [];
-    if (orderOfProperties.length === 0) {
-      return { attributes: allAttributes, hiddenAttributes: [] };
-    }
+    return { attributes: allAttributes, hiddenAttributes: [] };
+  }
 
-    const byKey = new Map<string, LayerInfoAttribute[]>();
-    for (const attribute of allAttributes) {
-      const key = typeof attribute.key === 'string' ? attribute.key : '';
-      const group = byKey.get(key) ?? [];
-      group.push(attribute);
-      byKey.set(key, group);
-    }
-
-    const seen = new Set<string>();
-    const attributes: LayerInfoAttribute[] = [];
-    for (const key of orderOfProperties) {
-      if (seen.has(key)) {
-        continue;
-      }
-      seen.add(key);
-      const matches = byKey.get(key);
-      if (matches !== undefined) {
-        attributes.push(...matches);
-      }
-    }
-
-    const hiddenAttributes = allAttributes.filter((attribute) => {
-      const key = typeof attribute.key === 'string' ? attribute.key : '';
-      return !seen.has(key);
+  /**
+   * Maps the raw `identify` properties to attributes, filtered and ordered by
+   * the layer's `orderOfProperties`.
+   *
+   * Language-specific fields (e.g. `genese_de`, `genese_fr`) are collapsed into
+   * a single field (`genese`) holding the value for the current language.
+   */
+  extractIdentifyAttributes(
+    result: IdentifyResult,
+    lang: string,
+  ): PartitionedAttributes {
+    const properties = collapseLanguageFields(result.properties ?? {}, lang);
+    const { visible, hidden } = partitionPropertyNames(
+      Object.keys(properties),
+      this.layer.orderOfProperties,
+      { sortFallback: false },
+    );
+    const mapKey = (key: string): LayerInfoAttribute => ({
+      key: getTranslationKeyForLayerAttributeName(this.layer, key),
+      value: normalizeAttributeValue(properties[key]),
     });
-
-    return { attributes, hiddenAttributes };
+    return {
+      attributes: visible.map(mapKey),
+      hiddenAttributes: hidden.map(mapKey),
+    };
   }
 
   private buildRestApiBaseUrls(): string[] {
@@ -421,7 +439,7 @@ class ExternalWmtsInfoClient {
     );
     const mapKey = (key: string): LayerInfoAttribute => ({
       key: getTranslationKeyForLayerAttributeName(this.layer, key),
-      value: this.normalizeAttributeValue(properties[key]),
+      value: normalizeAttributeValue(properties[key]),
     });
 
     return {
@@ -505,50 +523,92 @@ class ExternalWmtsInfoClient {
       return null;
     }
   }
+}
 
-  private normalizeAttributeValue(value: unknown): LayerInfoAttribute['value'] {
-    if (typeof value === 'string') {
-      if (isLexicTermUrl(value)) {
-        return { type: 'lexic-term', termUrl: value };
-      }
-      if (URL_PATTERN.test(value)) {
-        return { url: value, name: 'Link' };
-      }
-      return value;
+const normalizeAttributeValue = (
+  value: unknown,
+): LayerInfoAttribute['value'] => {
+  if (typeof value === 'string') {
+    if (isLexicTermUrl(value)) {
+      return { type: 'lexic-term', termUrl: value };
+    }
+    if (URL_PATTERN.test(value)) {
+      return { url: value, name: 'Link' };
+    }
+    return value;
+  }
+
+  if (typeof value === 'number') {
+    return value;
+  }
+
+  if (typeof value === 'boolean') {
+    return String(value);
+  }
+
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  try {
+    return JSON.stringify(value);
+  } catch {
+    if (typeof value === 'object') {
+      return '[Unserializable object]';
     }
 
-    if (typeof value === 'number') {
-      return value;
+    if (typeof value === 'symbol') {
+      return value.description ? `Symbol(${value.description})` : 'Symbol';
     }
 
-    if (typeof value === 'boolean') {
-      return String(value);
+    if (typeof value === 'bigint') {
+      return value.toString();
     }
 
-    if (value === null || value === undefined) {
-      return '';
+    if (typeof value === 'function') {
+      return '[Function]';
     }
 
-    try {
-      return JSON.stringify(value);
-    } catch {
-      if (typeof value === 'object') {
-        return '[Unserializable object]';
-      }
+    return '[Unsupported value]';
+  }
+};
 
-      if (typeof value === 'symbol') {
-        return value.description ? `Symbol(${value.description})` : 'Symbol';
-      }
+const LANGUAGE_FIELD_PATTERN = /^(.+)_(de|fr|it|en|rm)$/;
+const INTERNAL_IDENTIFY_FIELD_PATTERN = /^bgdi_/;
 
-      if (typeof value === 'bigint') {
-        return value.toString();
-      }
-
-      if (typeof value === 'function') {
-        return '[Function]';
-      }
-
-      return '[Unsupported value]';
+const collapseLanguageFields = (
+  properties: Record<string, unknown>,
+  lang: string,
+): Record<string, unknown> => {
+  const languagesByBase = new Map<string, Set<string>>();
+  for (const key of Object.keys(properties)) {
+    const match = LANGUAGE_FIELD_PATTERN.exec(key);
+    if (match !== null) {
+      const languages = languagesByBase.get(match[1]) ?? new Set<string>();
+      languages.add(match[2]);
+      languagesByBase.set(match[1], languages);
     }
   }
-}
+
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (INTERNAL_IDENTIFY_FIELD_PATTERN.test(key)) {
+      continue;
+    }
+    const match = LANGUAGE_FIELD_PATTERN.exec(key);
+    // Only treat a suffix as a language when the field exists in multiple languages.
+    const languages =
+      match === null ? undefined : languagesByBase.get(match[1]);
+    if (match === null || languages === undefined || languages.size < 2) {
+      result[key] = value;
+      continue;
+    }
+    const [, base] = match;
+    if (base in result) {
+      continue;
+    }
+    const preferred = languages.has(lang) ? lang : 'de';
+    result[base] = properties[`${base}_${preferred}`];
+  }
+  return result;
+};
